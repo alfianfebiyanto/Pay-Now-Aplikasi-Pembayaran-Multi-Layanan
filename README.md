@@ -1,4 +1,4 @@
-﻿# 💳 Pay Now — Aplikasi Web Pembayaran Tagihan Multi-Layanan
+# 💳 Pay Now — Aplikasi Web Pembayaran Tagihan Multi-Layanan
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
@@ -65,25 +65,42 @@ Alfian-Payment/
 
 ## 💾 Data Dummy untuk Testing
 
-**Tagihan PDAM/PLN/WiFi:**
-| ID | Tipe | Nama |
-|----|------|------|
-| `98237645` | PDAM | Andi Wijaya |
-| `87349123` | PDAM | Budi Santoso |
-| `45723890` | PDAM | Siti Rahma |
-| `53219876543` | PLN | Andi Saputra |
-| `53214567890` | PLN | Dewi Lestari |
-| `10239847` | WiFi | Rian Hidayat |
-| `20485739` | WiFi | Farhan Malik |
+> Semua data dikelola di file **`data.js`** sebagai `billData` global (sesuai spesifikasi tugas).
 
-**NIM Mahasiswa (untuk fitur SPP):**
-| NIM | Nama |
-|-----|------|
-| `1234567890222` | Zakaria |
-| `123456789012` | Ucup |
-| `123456789456` | Mulyana Drajat |
+**PLN — 5 Nomor Pelanggan:**
+| ID | Nama | Tarif | Total Bayar |
+|----|------|-------|-------------|
+| `53219876543` | Andi Saputra | R1/900VA | Rp 150.000 |
+| `53214567890` | Dewi Lestari | R1/1300VA | Rp 300.000 |
+| `53221098765` | Brama Kusuma | R2/2200VA | Rp 490.000 |
+| `53208741235` | Ratna Dewi | R2/3500VA | Rp 612.000 |
+| `53231459870` | Hendra Gunawan | B1/6600VA | Rp 1.250.000 |
 
-> Semua mahasiswa terdaftar di **Universitas Pamulang** dengan 8 cicilan per semester (SPP ke-1–6 + UTS + UAS)
+**PDAM — 3 Nomor Pelanggan:**
+| ID | Nama | Total Bayar |
+|----|------|-------------|
+| `98237645` | Andi Wijaya | Rp 350.000 |
+| `87349123` | Budi Santoso | Rp 250.000 |
+| `45723890` | Siti Rahma | Rp 200.000 |
+
+**Internet / WiFi — 3 Nomor Pelanggan:**
+| ID | Nama | Provider | Total Bayar |
+|----|------|----------|-------------|
+| `10239847` | Rian Hidayat | IndiHome 30 Mbps | Rp 330.000 |
+| `20485739` | Farhan Malik | Biznet 50 Mbps | Rp 450.000 |
+| `30918274` | Laila Nuraini | MyRepublic 25 Mbps | Rp 300.000 |
+
+**SPP / Kuliah — 3 NIM (institusi: Universitas Pamulang):**
+| NIM | Nama | Jurusan | Cicilan |
+|-----|------|---------|---------|
+| `1234567890222` | Zakaria | Teknik Informatika | 8 item |
+| `123456789012` | Ucup | Sistem Informasi | 8 item |
+| `123456789456` | Mulyana Drajat | Manajemen | 7 item |
+
+> Setiap NIM memiliki cicilan SPP ke-1 s/d ke-6 (Rp 300.000), UTS & UAS (Rp 400.000). 2 cicilan pertama sudah berstatus `paid`.
+
+**Mapping Prefix HP → Provider** (deteksi otomatis di fitur Pulsa):
+`0811–0813, 0821–0823, 0851–0853` → Telkomsel | `0814–0816, 0855–0858` → Indosat | `0817–0819, 0859, 0877–0878` → XL | `0895–0899` → Tri | dst.
 
 ---
 

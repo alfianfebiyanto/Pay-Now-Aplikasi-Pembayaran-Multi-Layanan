@@ -1,32 +1,168 @@
-<div class="card border-0 shadow-sm">
-    <div class="card-body">
-        <h5 class="fw-bold mb-4 text-primary"><i class="bi bi-phone-vibrate me-2"></i>Top Up E-Wallet & E-Toll</h5>
+<!-- ============ TOP UP ============ -->
+<style>
+    .topup-wrapper { max-width: 620px; margin: 0 auto; }
+
+    .topup-hero {
+        background: linear-gradient(135deg, #064e3b, #059669, #34d399);
+        border-radius: 18px; padding: 28px 32px;
+        color: #fff; margin-bottom: 24px; position: relative; overflow: hidden;
+    }
+    .topup-hero::after {
+        content: '';
+        position: absolute; bottom: -40px; right: -40px;
+        width: 140px; height: 140px;
+        background: rgba(255,255,255,.06); border-radius: 50%;
+    }
+    .topup-hero h2 { font-size: 1.2rem; font-weight: 800; margin-bottom: 2px; }
+    .topup-hero p  { font-size: .8rem; color: rgba(255,255,255,.7); margin: 0; }
+
+    .topup-card {
+        background: #fff;
+        border: 1px solid #d1fae5;
+        border-radius: 18px;
+        box-shadow: 0 4px 20px rgba(0,0,0,.07);
+        overflow: hidden;
+    }
+    .topup-card-section {
+        padding: 22px 24px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .topup-card-section:last-child { border-bottom: 0; }
+    .topup-section-label {
+        font-size: .7rem; font-weight: 700; letter-spacing: .8px;
+        text-transform: uppercase; color: #059669; margin-bottom: 12px;
+        display: flex; align-items: center; gap: 6px;
+    }
+    .topup-section-label i { font-size: .9rem; }
+
+    .form-select-custom, .form-input-custom {
+        border: 1.5px solid #d1fae5; border-radius: 10px;
+        padding: 10px 14px; font-size: .9rem;
+        transition: all .2s ease; width: 100%;
+        font-family: 'Inter', sans-serif;
+        background-color: #fff;
+        appearance: auto;
+    }
+    .form-select-custom:focus, .form-input-custom:focus {
+        outline: none; border-color: #059669;
+        box-shadow: 0 0 0 3px rgba(5,150,105,.1);
+    }
+
+    /* Nominal pill cards */
+    .nominal-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+    }
+    .nominal-pill input[type="radio"] { display: none; }
+    .nominal-pill label {
+        display: block;
+        text-align: center;
+        padding: 12px 8px;
+        border: 1.5px solid #d1fae5;
+        border-radius: 12px;
+        font-size: .82rem; font-weight: 700;
+        color: #047857;
+        cursor: pointer;
+        transition: all .2s ease;
+        user-select: none;
+    }
+    .nominal-pill label:hover { background: #ecfdf5; border-color: #059669; }
+    .nominal-pill input[type="radio"]:checked + label {
+        background: linear-gradient(135deg, #059669, #34d399);
+        color: #fff; border-color: transparent;
+        box-shadow: 0 4px 14px rgba(5,150,105,.35);
+        transform: scale(1.04);
+    }
+    .nominal-pill .amount { font-size: 1rem; display: block; margin-bottom: 2px; }
+    .nominal-pill .rupiah { font-size: .68rem; font-weight: 500; opacity: .75; }
+
+    .btn-topup {
+        width: 100%;
+        background: linear-gradient(135deg, #064e3b, #059669);
+        color: #fff; border: 0;
+        border-radius: 12px; padding: 13px;
+        font-size: .9rem; font-weight: 700;
+        cursor: pointer; transition: all .25s ease;
+        font-family: 'Inter', sans-serif;
+        box-shadow: 0 4px 16px rgba(5,150,105,.3);
+    }
+    .btn-topup:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(5,150,105,.4); }
+</style>
+
+<div class="topup-wrapper fade-in-up">
+
+    <!-- Hero -->
+    <div class="topup-hero">
+        <div style="position:relative;z-index:1">
+            <h2><i class="bi bi-wallet2 me-2"></i>Top Up Saldo</h2>
+            <p>Isi e-wallet & e-toll dengan cepat dan mudah</p>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="topup-card">
+
         <form id="form-topup">
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label class="form-label">Pilih Dompet Digital / E-Toll</label>
-                    <select class="form-select" id="topup-jenis" required>
-                        <option value="" disabled selected>Pilih Dompet...</option>
-                        <option value="DANA">DANA</option>
-                        <option value="OVO">OVO</option>
-                        <option value="E-Toll">Mandiri / BRI E-Toll</option>
-                    </select>
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label">Nomor Handphone / Nomor Kartu</label>
-                    <input type="number" class="form-control" id="topup-tujuan" placeholder="08xxxx atau No Kartu" required>
-                </div>
-                <div class="col-12">
-                    <label class="form-label">Pilih Nominal</label>
-                    <div class="row g-2">
-                        <div class="col-6 col-md-3"><input type="radio" class="btn-check" name="topup-nom" id="nom1" value="20000" required><label class="btn btn-outline-secondary w-100" for="nom1">20.000</label></div>
-                        <div class="col-6 col-md-3"><input type="radio" class="btn-check" name="topup-nom" id="nom2" value="50000"><label class="btn btn-outline-secondary w-100" for="nom2">50.000</label></div>
-                        <div class="col-6 col-md-3"><input type="radio" class="btn-check" name="topup-nom" id="nom3" value="100000"><label class="btn btn-outline-secondary w-100" for="nom3">100.000</label></div>
-                        <div class="col-6 col-md-3"><input type="radio" class="btn-check" name="topup-nom" id="nom4" value="200000"><label class="btn btn-outline-secondary w-100" for="nom4">200.000</label></div>
+
+            <!-- Pilih dompet -->
+            <div class="topup-card-section">
+                <div class="topup-section-label"><i class="bi bi-wallet-fill"></i> Pilih Dompet Digital</div>
+                <select class="form-select-custom" id="topup-jenis" required>
+                    <option value="" disabled selected>Pilih dompet...</option>
+                    <option value="DANA">DANA</option>
+                    <option value="OVO">OVO</option>
+                    <option value="GoPay">GoPay</option>
+                    <option value="ShopeePay">ShopeePay</option>
+                    <option value="E-Toll">Mandiri / BRI E-Toll</option>
+                </select>
+            </div>
+
+            <!-- Nomor tujuan -->
+            <div class="topup-card-section">
+                <div class="topup-section-label"><i class="bi bi-phone"></i> Nomor Tujuan</div>
+                <input type="number" class="form-input-custom" id="topup-tujuan"
+                       placeholder="08xxxxxxxxxx atau No. Kartu" required>
+            </div>
+
+            <!-- Nominal -->
+            <div class="topup-card-section">
+                <div class="topup-section-label"><i class="bi bi-cash-coin"></i> Pilih Nominal</div>
+                <div class="nominal-grid">
+                    <div class="nominal-pill">
+                        <input type="radio" name="topup-nom" id="nom1" value="20000" required>
+                        <label for="nom1"><span class="amount">20rb</span><span class="rupiah">Rp 20.000</span></label>
+                    </div>
+                    <div class="nominal-pill">
+                        <input type="radio" name="topup-nom" id="nom2" value="50000">
+                        <label for="nom2"><span class="amount">50rb</span><span class="rupiah">Rp 50.000</span></label>
+                    </div>
+                    <div class="nominal-pill">
+                        <input type="radio" name="topup-nom" id="nom3" value="100000">
+                        <label for="nom3"><span class="amount">100rb</span><span class="rupiah">Rp 100.000</span></label>
+                    </div>
+                    <div class="nominal-pill">
+                        <input type="radio" name="topup-nom" id="nom4" value="200000">
+                        <label for="nom4"><span class="amount">200rb</span><span class="rupiah">Rp 200.000</span></label>
+                    </div>
+                    <div class="nominal-pill">
+                        <input type="radio" name="topup-nom" id="nom5" value="500000">
+                        <label for="nom5"><span class="amount">500rb</span><span class="rupiah">Rp 500.000</span></label>
+                    </div>
+                    <div class="nominal-pill">
+                        <input type="radio" name="topup-nom" id="nom6" value="1000000">
+                        <label for="nom6"><span class="amount">1jt</span><span class="rupiah">Rp 1.000.000</span></label>
                     </div>
                 </div>
             </div>
-            <button type="submit" class="btn btn-success w-100 py-2 fw-bold mt-4">Proses Top Up</button>
+
+            <!-- Submit -->
+            <div class="topup-card-section">
+                <button type="submit" class="btn-topup">
+                    <i class="bi bi-arrow-up-circle me-2"></i>Proses Top Up
+                </button>
+            </div>
+
         </form>
     </div>
 </div>

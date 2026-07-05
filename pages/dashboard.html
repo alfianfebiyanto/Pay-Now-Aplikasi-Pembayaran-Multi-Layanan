@@ -1,72 +1,258 @@
-<div class="row g-4 mb-4">
+<!-- ============ DASHBOARD ============ -->
+<style>
+    /* Hero banner */
+    .dash-hero {
+        background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 50%, #0ea5e9 100%);
+        border-radius: 20px;
+        padding: 32px 36px;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 28px;
+    }
+    .dash-hero::before {
+        content: '';
+        position: absolute;
+        top: -60px; right: -60px;
+        width: 220px; height: 220px;
+        background: rgba(255,255,255,.06);
+        border-radius: 50%;
+    }
+    .dash-hero::after {
+        content: '';
+        position: absolute;
+        bottom: -80px; right: 80px;
+        width: 160px; height: 160px;
+        background: rgba(255,255,255,.05);
+        border-radius: 50%;
+    }
+    .dash-hero .hero-label {
+        font-size: .72rem; font-weight: 600;
+        letter-spacing: 1.5px; text-transform: uppercase;
+        color: rgba(255,255,255,.65);
+        margin-bottom: 6px;
+    }
+    .dash-hero .hero-saldo {
+        font-size: 2.4rem; font-weight: 800;
+        letter-spacing: -1px; line-height: 1;
+        margin-bottom: 6px;
+    }
+    .dash-hero .hero-sub { font-size: .8rem; color: rgba(255,255,255,.65); }
+    .dash-hero .hero-badge {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: rgba(255,255,255,.15);
+        border: 1px solid rgba(255,255,255,.2);
+        border-radius: 20px; padding: 4px 12px;
+        font-size: .75rem; color: #fff; font-weight: 500;
+        backdrop-filter: blur(4px);
+        margin-top: 16px;
+    }
+    .dash-hero .hero-badge i { color: #4ade80; }
+
+    /* Stat cards */
+    .stat-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 22px 24px;
+        border: 1px solid #e0f2fe;
+        box-shadow: 0 2px 12px rgba(0,0,0,.06);
+        display: flex; align-items: center; gap: 16px;
+        transition: all .25s ease;
+        height: 100%;
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,.1); }
+    .stat-icon {
+        width: 52px; height: 52px; border-radius: 14px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.4rem; flex-shrink: 0;
+    }
+    .stat-label { font-size: .72rem; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: #94a3b8; margin-bottom: 4px; }
+    .stat-value { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; line-height: 1; }
+    .stat-sub { font-size: .75rem; margin-top: 4px; }
+
+    /* Quick access */
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .section-title { font-size: 1rem; font-weight: 700; color: #1e293b; }
+    .section-link { font-size: .8rem; font-weight: 600; color: #0ea5e9; text-decoration: none; }
+    .section-link:hover { text-decoration: underline; }
+
+    .quick-card {
+        background: #fff;
+        border: 1px solid #e0f2fe;
+        border-radius: 14px;
+        padding: 18px 14px;
+        text-align: center;
+        cursor: pointer;
+        transition: all .25s ease;
+        text-decoration: none; color: inherit;
+    }
+    .quick-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(14,165,233,.15);
+        border-color: #0ea5e9;
+        color: inherit;
+    }
+    .quick-card .qc-icon {
+        width: 48px; height: 48px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.3rem; margin: 0 auto 10px;
+    }
+    .quick-card .qc-label { font-size: .78rem; font-weight: 600; color: #334155; }
+
+    /* Activity table */
+    .activity-card {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid #e0f2fe;
+        box-shadow: 0 2px 12px rgba(0,0,0,.06);
+        overflow: hidden;
+    }
+    .activity-header {
+        padding: 20px 24px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex; align-items: center; justify-content: space-between;
+    }
+    .table-modern th {
+        font-size: .7rem; font-weight: 700; letter-spacing: .8px;
+        text-transform: uppercase; color: #94a3b8;
+        background: #f8fafc; padding: 12px 16px; border: 0;
+    }
+    .table-modern td { padding: 14px 16px; border-color: #f1f5f9; font-size: .875rem; vertical-align: middle; }
+    .table-modern tbody tr { transition: background .15s ease; }
+    .table-modern tbody tr:hover { background: #f0f9ff; }
+    .badge-sukses {
+        background: #d1fae5; color: #065f46;
+        border-radius: 20px; padding: 3px 10px;
+        font-size: .72rem; font-weight: 600;
+    }
+
+    /* Animations */
+    @keyframes countUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .stat-value { animation: countUp .5s ease both; }
+</style>
+
+<!-- Hero Banner -->
+<div class="dash-hero fade-in-up">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <div class="hero-label">Saldo Tersedia</div>
+            <div class="hero-saldo" id="dash-saldo">Rp 0</div>
+            <div class="hero-sub">Saldo simulasi aktif</div>
+            <div class="hero-badge"><i class="bi bi-circle-fill" style="font-size:.5rem"></i> Akun Aktif</div>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0" style="position:relative;z-index:1;">
+            <i class="bi bi-wallet2" style="font-size:5rem;opacity:.12;position:absolute;right:0;top:-30px;"></i>
+            <a href="#" class="btn btn-sm px-4 py-2 fw-semibold"
+               style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;backdrop-filter:blur(4px);text-decoration:none;"
+               data-page="bayar-tagihan" onclick="document.querySelectorAll('#sidebar-menu .nav-link').forEach(l=>l.classList.remove('active'));document.querySelector('[data-page=bayar-tagihan]').classList.add('active');loadPage('bayar-tagihan');return false;">
+                <i class="bi bi-plus-circle me-1"></i> Bayar Tagihan
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4 fade-in-up" style="animation-delay:.1s">
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm p-3 h-100" style="background-color: #ffffff; border-left: 4px solid #0ea5e9 !important;">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <small class="text-uppercase text-muted fw-semibold tracking-wider" style="font-size: 0.75rem;">Total Saldo</small>
-                    <h3 class="fw-bold my-1" id="dash-saldo" style="color: #0369a1;">Rp 0</h3>
-                    <small class="text-success"><i class="bi bi-arrow-up-short"></i> Saldo aktif</small>
-                </div>
-                <div class="p-3 rounded-circle d-flex align-items-center justify-content-center" style="background-color: #e0f2fe; width: 56px; height: 56px;">
-                    <i class="bi bi-wallet2 fs-3" style="color: #0ea5e9;"></i>
-                </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#eff6ff;">
+                <i class="bi bi-check2-circle" style="color:#3b82f6;"></i>
+            </div>
+            <div>
+                <div class="stat-label">Transaksi Berhasil</div>
+                <div class="stat-value" id="dash-trx-count" style="color:#1e40af;">0</div>
+                <div class="stat-sub text-success"><i class="bi bi-arrow-up-short"></i> Bulan ini</div>
             </div>
         </div>
     </div>
-    
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm p-3 h-100" style="background-color: #ffffff; border-left: 4px solid #10b981 !important;">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <small class="text-uppercase text-muted fw-semibold tracking-wider" style="font-size: 0.75rem;">Transaksi Berhasil</small>
-                    <h3 class="fw-bold my-1" id="dash-trx-count" style="color: #065f46;">0</h3>
-                    <small class="text-muted">Bulan ini</small>
-                </div>
-                <div class="p-3 rounded-circle d-flex align-items-center justify-content-center" style="background-color: #d1fae5; width: 56px; height: 56px;">
-                    <i class="bi bi-check2-circle fs-3" style="color: #10b981;"></i>
-                </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#fff7ed;">
+                <i class="bi bi-arrow-down-circle" style="color:#f97316;"></i>
+            </div>
+            <div>
+                <div class="stat-label">Total Pengeluaran</div>
+                <div class="stat-value" id="dash-pengeluaran" style="color:#9a3412;font-size:1.15rem;">Rp 0</div>
+                <div class="stat-sub text-muted"><i class="bi bi-arrow-down-short"></i> Akumulasi</div>
             </div>
         </div>
     </div>
-    
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm p-3 h-100" style="background-color: #ffffff; border-left: 4px solid #f59e0b !important;">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <small class="text-uppercase text-muted fw-semibold tracking-wider" style="font-size: 0.75rem;">Pengeluaran Bulan Ini</small>
-                    <h3 class="fw-bold my-1" id="dash-pengeluaran" style="color: #92400e;">Rp 0</h3>
-                    <small class="text-danger"><i class="bi bi-arrow-down-short"></i> Akumulasi</small>
-                </div>
-                <div class="p-3 rounded-circle d-flex align-items-center justify-content-center" style="background-color: #fef3c7; width: 56px; height: 56px;">
-                    <i class="bi bi-arrow-down-right-circle fs-3" style="color: #f59e0b;"></i>
-                </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#f0fdf4;">
+                <i class="bi bi-shield-check" style="color:#16a34a;"></i>
+            </div>
+            <div>
+                <div class="stat-label">Status Akun</div>
+                <div class="stat-value" style="color:#15803d;font-size:1.15rem;">Aktif</div>
+                <div class="stat-sub text-success"><i class="bi bi-circle-fill" style="font-size:.45rem"></i> Terverifikasi</div>
             </div>
         </div>
     </div>
 </div>
 
-<div class="card border-0 shadow-sm">
-    <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h5 class="card-title fw-bold mb-0 text-dark d-flex align-items-center gap-2">
-                <i class="bi bi-clock-history text-info" style="color: #0ea5e9 !important;"></i> Aktivitas Terakhir
-            </h5>
-            <button class="btn btn-sm btn-link text-decoration-none fw-semibold p-0" style="color: #0ea5e9;">Lihat Semua</button>
+<!-- Quick Access -->
+<div class="mb-4 fade-in-up" style="animation-delay:.15s">
+    <div class="section-header">
+        <div class="section-title"><i class="bi bi-grid me-2" style="color:#0ea5e9;"></i>Akses Cepat</div>
+    </div>
+    <div class="row g-3 row-cols-2 row-cols-sm-3 row-cols-lg-6">
+        <div class="col">
+            <a href="#" class="quick-card d-block" onclick="document.querySelectorAll('#sidebar-menu .nav-link').forEach(l=>l.classList.remove('active'));document.querySelector('[data-page=bayar-tagihan]').classList.add('active');loadPage('bayar-tagihan');return false;">
+                <div class="qc-icon" style="background:#eff6ff;"><i class="bi bi-droplet-half" style="color:#3b82f6;"></i></div>
+                <div class="qc-label">PDAM</div>
+            </a>
         </div>
-        
-        <div class="table-responsive">
-            <table class="table table-borderless table-hover align-middle mb-0">
-                <thead class="table-light" style="--bs-table-bg: #f8fafc;">
-                    <tr class="text-muted uppercase" style="font-size: 0.8rem; letter-spacing: 0.5px;">
-                        <th class="py-3 px-3 rounded-start">TANGGAL</th>
-                        <th class="py-3">LAYANAN</th>
-                        <th class="py-3">NOMINAL</th>
-                        <th class="py-3 px-3 rounded-end text-end">STATUS</th>
-                    </tr>
-                </thead>
-                <tbody id="dash-table-body" class="border-top-0">
-                    </tbody>
-            </table>
+        <div class="col">
+            <a href="#" class="quick-card d-block" onclick="document.querySelectorAll('#sidebar-menu .nav-link').forEach(l=>l.classList.remove('active'));document.querySelector('[data-page=bayar-tagihan]').classList.add('active');loadPage('bayar-tagihan');return false;">
+                <div class="qc-icon" style="background:#fefce8;"><i class="bi bi-lightning-charge-fill" style="color:#ca8a04;"></i></div>
+                <div class="qc-label">Listrik</div>
+            </a>
         </div>
+        <div class="col">
+            <a href="#" class="quick-card d-block" onclick="document.querySelectorAll('#sidebar-menu .nav-link').forEach(l=>l.classList.remove('active'));document.querySelector('[data-page=bayar-tagihan]').classList.add('active');loadPage('bayar-tagihan');return false;">
+                <div class="qc-icon" style="background:#f0fdf4;"><i class="bi bi-wifi" style="color:#16a34a;"></i></div>
+                <div class="qc-label">Internet</div>
+            </a>
+        </div>
+        <div class="col">
+            <a href="#" class="quick-card d-block" onclick="document.querySelectorAll('#sidebar-menu .nav-link').forEach(l=>l.classList.remove('active'));document.querySelector('[data-page=bayar-tagihan]').classList.add('active');loadPage('bayar-tagihan');return false;">
+                <div class="qc-icon" style="background:#fdf4ff;"><i class="bi bi-mortarboard-fill" style="color:#9333ea;"></i></div>
+                <div class="qc-label">SPP</div>
+            </a>
+        </div>
+        <div class="col">
+            <a href="#" class="quick-card d-block" onclick="document.querySelectorAll('#sidebar-menu .nav-link').forEach(l=>l.classList.remove('active'));document.querySelector('[data-page=bayar-tagihan]').classList.add('active');loadPage('bayar-tagihan');return false;">
+                <div class="qc-icon" style="background:#fff0f0;"><i class="bi bi-phone-vibrate-fill" style="color:#dc2626;"></i></div>
+                <div class="qc-label">Pulsa</div>
+            </a>
+        </div>
+        <div class="col">
+            <a href="#" class="quick-card d-block" onclick="document.querySelectorAll('#sidebar-menu .nav-link').forEach(l=>l.classList.remove('active'));document.querySelector('[data-page=top-up]').classList.add('active');loadPage('top-up');return false;">
+                <div class="qc-icon" style="background:#ecfdf5;"><i class="bi bi-wallet-fill" style="color:#059669;"></i></div>
+                <div class="qc-label">Top Up</div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Activity Table -->
+<div class="activity-card fade-in-up" style="animation-delay:.2s">
+    <div class="activity-header">
+        <div class="section-title"><i class="bi bi-clock-history me-2" style="color:#0ea5e9;"></i>Aktivitas Terakhir</div>
+        <a href="#" class="section-link" onclick="document.querySelectorAll('#sidebar-menu .nav-link').forEach(l=>l.classList.remove('active'));document.querySelector('[data-page=riwayat]').classList.add('active');loadPage('riwayat');return false;">Lihat Semua →</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-modern mb-0">
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Layanan</th>
+                    <th>Nominal</th>
+                    <th class="text-end">Status</th>
+                </tr>
+            </thead>
+            <tbody id="dash-table-body"></tbody>
+        </table>
     </div>
 </div>

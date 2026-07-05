@@ -1,107 +1,211 @@
-<div class="accordion shadow-sm" id="accordionFAQ">
-    <div class="accordion-item border-0 mb-2 shadow-sm rounded">
-        <h2 class="accordion-header">
-            <button class="accordion-button rounded" type="button" data-bs-toggle="collapse" data-bs-target="#faqUse">
-                Bagaimana cara menggunakan aplikasi payment ini?
-            </button>
-        </h2>
-        <div id="faqUse" class="accordion-collapse collapse show" data-bs-parent="#accordionFAQ">
-            <div class="accordion-body">
-                Untuk menggunakan aplikasi ini, Anda cukup masuk ke menu utama, pilih jenis layanan atau transaksi yang diinginkan (seperti Transfer, Top Up, atau Pembayaran Tagihan), masukkan nominal atau nomor tujuan, lalu konfirmasikan transaksi Anda dengan PIN keamanan.
+<!-- ============ FAQ / BANTUAN ============ -->
+<style>
+    .faq-hero {
+        background: linear-gradient(135deg, #1e1b4b, #312e81, #4f46e5);
+        border-radius: 18px; padding: 28px 32px; color: #fff;
+        margin-bottom: 28px; position: relative; overflow: hidden;
+    }
+    .faq-hero::after {
+        content: '';
+        position: absolute; bottom: -50px; right: -30px;
+        width: 160px; height: 160px;
+        background: rgba(255,255,255,.05); border-radius: 50%;
+    }
+    .faq-hero h2 { font-size: 1.2rem; font-weight: 800; margin-bottom: 4px; }
+    .faq-hero p  { font-size: .82rem; color: rgba(255,255,255,.65); margin: 0; }
+
+    /* Accordion custom */
+    .faq-item {
+        background: #fff;
+        border: 1px solid #e0e7ff;
+        border-radius: 14px;
+        margin-bottom: 10px;
+        overflow: hidden;
+        transition: box-shadow .2s ease;
+    }
+    .faq-item:hover { box-shadow: 0 4px 16px rgba(79,70,229,.1); }
+
+    .faq-btn {
+        width: 100%;
+        display: flex; align-items: center; gap: 14px;
+        padding: 16px 20px;
+        background: transparent;
+        border: 0; text-align: left;
+        cursor: pointer;
+        transition: background .2s ease;
+        font-family: 'Inter', sans-serif;
+    }
+    .faq-btn:hover { background: #f5f3ff; }
+    .faq-btn[aria-expanded="true"] { background: #f5f3ff; }
+
+    .faq-icon-wrap {
+        width: 36px; height: 36px; border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1rem; flex-shrink: 0;
+        transition: background .2s ease;
+    }
+    .faq-btn[aria-expanded="true"] .faq-icon-wrap { background: #4f46e5; color: #fff; }
+
+    .faq-btn-text {
+        flex-grow: 1;
+        font-size: .88rem; font-weight: 600; color: #1e293b;
+        line-height: 1.4;
+    }
+    .faq-chevron {
+        font-size: .85rem; color: #94a3b8;
+        transition: transform .25s ease; flex-shrink: 0;
+    }
+    .faq-btn[aria-expanded="true"] .faq-chevron { transform: rotate(180deg); color: #4f46e5; }
+
+    .faq-body {
+        padding: 0 20px 18px 70px;
+        font-size: .86rem;
+        color: #475569;
+        line-height: 1.7;
+    }
+
+    /* Contact card at bottom */
+    .faq-contact {
+        background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+        border: 1px solid #bae6fd;
+        border-radius: 14px; padding: 22px 24px;
+        margin-top: 24px;
+        display: flex; align-items: center; gap: 16px;
+    }
+    .faq-contact .contact-icon {
+        width: 48px; height: 48px; border-radius: 12px;
+        background: linear-gradient(135deg, #0ea5e9, #0369a1);
+        display: flex; align-items: center; justify-content: center;
+        color: #fff; font-size: 1.2rem; flex-shrink: 0;
+    }
+    .faq-contact .contact-title { font-size: .9rem; font-weight: 700; color: #0369a1; margin-bottom: 2px; }
+    .faq-contact .contact-sub { font-size: .78rem; color: #64748b; }
+</style>
+
+<!-- Hero -->
+<div class="faq-hero fade-in-up">
+    <div style="position:relative;z-index:1">
+        <h2><i class="bi bi-patch-question-fill me-2"></i>Bantuan & FAQ</h2>
+        <p>Pertanyaan yang sering ditanyakan seputar penggunaan Pay Now</p>
+    </div>
+</div>
+
+<!-- FAQ Items -->
+<div id="accordionFAQ" class="fade-in-up" style="animation-delay:.08s">
+
+    <!-- Item 1 -->
+    <div class="faq-item">
+        <button class="faq-btn" type="button" data-bs-toggle="collapse" data-bs-target="#faqUse" aria-expanded="true">
+            <div class="faq-icon-wrap" style="background:#f5f3ff;color:#4f46e5;"><i class="bi bi-question-lg"></i></div>
+            <span class="faq-btn-text">Bagaimana cara menggunakan aplikasi Pay Now?</span>
+            <i class="bi bi-chevron-down faq-chevron"></i>
+        </button>
+        <div id="faqUse" class="collapse show" data-bs-parent="#accordionFAQ">
+            <div class="faq-body">
+                Pilih menu layanan yang diinginkan dari sidebar atau Dashboard, masukkan ID pelanggan / NIM sesuai layanan,
+                pilih metode pembayaran (VA, QRIS, atau Kasir), lalu klik <strong>Bayar Sekarang</strong>. Transaksi akan diproses dan dicatat otomatis.
             </div>
         </div>
     </div>
 
-    <div class="accordion-item border-0 mb-2 shadow-sm rounded">
-        <h2 class="accordion-header">
-            <button class="accordion-button collapsed rounded" type="button" data-bs-toggle="collapse" data-bs-target="#faqVA">
-                Bagaimana cara melakukan pembayaran pakai Virtual Account (VA)?
-            </button>
-        </h2>
-        <div id="faqVA" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
-            <div class="accordion-body">
-                1. Pilih metode pembayaran <strong>Virtual Account</strong> saat melakukan checkout.<br>
+    <!-- Item 2 -->
+    <div class="faq-item">
+        <button class="faq-btn" type="button" data-bs-toggle="collapse" data-bs-target="#faqVA" aria-expanded="false">
+            <div class="faq-icon-wrap" style="background:#eff6ff;color:#3b82f6;"><i class="bi bi-bank"></i></div>
+            <span class="faq-btn-text">Bagaimana cara bayar via Virtual Account (VA)?</span>
+            <i class="bi bi-chevron-down faq-chevron"></i>
+        </button>
+        <div id="faqVA" class="collapse" data-bs-parent="#accordionFAQ">
+            <div class="faq-body">
+                1. Pilih metode <strong>Virtual Account</strong> saat checkout.<br>
                 2. Salin nomor VA unik yang muncul di layar.<br>
-                3. Buka aplikasi mobile banking Anda, pilih menu transfer/pembayaran Virtual Account, tempel nomor tersebut, dan selesaikan pembayaran. Transaksi akan terverifikasi otomatis.
+                3. Buka m-banking Anda → Transfer / Bayar VA → tempelkan nomor → selesaikan. Transaksi otomatis terverifikasi.
             </div>
         </div>
     </div>
 
-    <div class="accordion-item border-0 mb-2 shadow-sm rounded">
-        <h2 class="accordion-header">
-            <button class="accordion-button collapsed rounded" type="button" data-bs-toggle="collapse" data-bs-target="#faqTeller">
-                Bagaimana cara melakukan pembayaran melalui Teller atau Kasir Mitra?
-            </button>
-        </h2>
-        <div id="faqTeller" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
-            <div class="accordion-body">
-                Kunjungi gerai mitra resmi (seperti minimarket atau kantor cabang terdekat), sebutkan bahwa Anda ingin melakukan pembayaran aplikasi ini, lalu tunjukkan <strong>Kode Pembayaran</strong> atau nomor handphone terdaftar Anda kepada kasir/teller. Bayar sesuai nominal tunai yang disebutkan.
+    <!-- Item 3 -->
+    <div class="faq-item">
+        <button class="faq-btn" type="button" data-bs-toggle="collapse" data-bs-target="#faqQR" aria-expanded="false">
+            <div class="faq-icon-wrap" style="background:#f0fdf4;color:#16a34a;"><i class="bi bi-qr-code"></i></div>
+            <span class="faq-btn-text">Bagaimana cara bayar via QRIS?</span>
+            <i class="bi bi-chevron-down faq-chevron"></i>
+        </button>
+        <div id="faqQR" class="collapse" data-bs-parent="#accordionFAQ">
+            <div class="faq-body">
+                Pilih metode <strong>QRIS</strong>, kode QR akan muncul di layar. Scan menggunakan aplikasi pembayaran apapun
+                (GoPay, OVO, Dana, LinkAja, M-Banking). Berlaku 5 menit sebelum kedaluwarsa.
             </div>
         </div>
     </div>
 
-    <div class="accordion-item border-0 mb-2 shadow-sm rounded">
-        <h2 class="accordion-header">
-            <button class="accordion-button collapsed rounded" type="button" data-bs-toggle="collapse" data-bs-target="#faqQR">
-                Bagaimana cara melakukan pembayaran pakai QR Code / QRIS?
-            </button>
-        </h2>
-        <div id="faqQR" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
-            <div class="accordion-body">
-                Pilih menu <strong>Scan QR</strong> pada aplikasi, lalu arahkan kamera smartphone Anda ke kode QRIS yang tersedia di merchant atau platform pembayaran. Masukkan nominal pembayaran (jika belum terisi otomatis), masukkan PIN, dan transaksi langsung selesai seketika.
+    <!-- Item 4 -->
+    <div class="faq-item">
+        <button class="faq-btn" type="button" data-bs-toggle="collapse" data-bs-target="#faqTeller" aria-expanded="false">
+            <div class="faq-icon-wrap" style="background:#fff7ed;color:#f97316;"><i class="bi bi-shop"></i></div>
+            <span class="faq-btn-text">Bagaimana cara bayar di Teller / Kasir Mitra?</span>
+            <i class="bi bi-chevron-down faq-chevron"></i>
+        </button>
+        <div id="faqTeller" class="collapse" data-bs-parent="#accordionFAQ">
+            <div class="faq-body">
+                Kunjungi gerai mitra (Alfamart / Indomaret), tunjukkan <strong>Kode Pembayaran</strong> yang muncul di layar
+                kepada kasir, dan bayar tunai sesuai nominal yang tertera.
             </div>
         </div>
     </div>
 
-    <div class="accordion-item border-0 mb-2 shadow-sm rounded">
-        <h2 class="accordion-header">
-            <button class="accordion-button collapsed rounded" type="button" data-bs-toggle="collapse" data-bs-target="#faqLimit">
-                Berapa limit maksimal transaksi harian di aplikasi ini?
-            </button>
-        </h2>
-        <div id="faqLimit" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
-            <div class="accordion-body">
-                Untuk akun standar, limit transaksi harian adalah Rp2.000.000. Jika Anda melakukan verifikasi data diri (upgrade ke akun Premium), limit transaksi harian Anda akan ditingkatkan hingga Rp20.000.000.
+    <!-- Item 5 -->
+    <div class="faq-item">
+        <button class="faq-btn" type="button" data-bs-toggle="collapse" data-bs-target="#faqLimit" aria-expanded="false">
+            <div class="faq-icon-wrap" style="background:#fdf4ff;color:#9333ea;"><i class="bi bi-speedometer2"></i></div>
+            <span class="faq-btn-text">Berapa limit transaksi harian?</span>
+            <i class="bi bi-chevron-down faq-chevron"></i>
+        </button>
+        <div id="faqLimit" class="collapse" data-bs-parent="#accordionFAQ">
+            <div class="faq-body">
+                Akun standar: <strong>Rp 2.000.000/hari</strong>. Setelah verifikasi identitas (akun Premium):
+                <strong>Rp 20.000.000/hari</strong>. Limit dapat disesuaikan melalui menu Profil.
             </div>
         </div>
     </div>
 
-    <div class="accordion-item border-0 mb-2 shadow-sm rounded">
-        <h2 class="accordion-header">
-            <button class="accordion-button collapsed rounded" type="button" data-bs-toggle="collapse" data-bs-target="#faqFailed">
-                Status transaksi gagal, tetapi mengapa saldo saya terpotong?
-            </button>
-        </h2>
-        <div id="faqFailed" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
-            <div class="accordion-body">
-                Jangan khawatir. Hal ini biasanya terjadi karena gangguan jaringan sesaat pada sistem perbankan. Saldo Anda akan dikembalikan otomatis (reversal) dalam waktu maksimal 1x24 jam. Jika saldo belum kembali, silakan hubungi Customer Service dengan melampirkan mutasi rekening.
+    <!-- Item 6 -->
+    <div class="faq-item">
+        <button class="faq-btn" type="button" data-bs-toggle="collapse" data-bs-target="#faqFailed" aria-expanded="false">
+            <div class="faq-icon-wrap" style="background:#fff0f0;color:#dc2626;"><i class="bi bi-exclamation-triangle"></i></div>
+            <span class="faq-btn-text">Transaksi gagal tapi saldo terpotong, apa yang harus dilakukan?</span>
+            <i class="bi bi-chevron-down faq-chevron"></i>
+        </button>
+        <div id="faqFailed" class="collapse" data-bs-parent="#accordionFAQ">
+            <div class="faq-body">
+                Ini biasanya terjadi karena gangguan jaringan sesaat. Saldo akan dikembalikan (reversal) otomatis dalam
+                <strong>maksimal 1×24 jam</strong>. Jika belum kembali, hubungi CS dengan melampirkan mutasi rekening.
             </div>
         </div>
     </div>
 
-    <div class="accordion-item border-0 mb-2 shadow-sm rounded">
-        <h2 class="accordion-header">
-            <button class="accordion-button collapsed rounded" type="button" data-bs-toggle="collapse" data-bs-target="#faqForgotPIN">
-                Apa yang harus dilakukan jika saya lupa PIN transaksi?
-            </button>
-        </h2>
-        <div id="faqForgotPIN" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
-            <div class="accordion-body">
-                Anda dapat mereset PIN melalui menu <strong>Pengaturan Akun > Keamanan > Ubah PIN</strong>. Pilih opsi "Lupa PIN", kemudian sistem akan mengirimkan kode verifikasi OTP ke nomor WhatsApp atau email Anda yang terdaftar untuk membuat PIN baru.
+    <!-- Item 7 -->
+    <div class="faq-item">
+        <button class="faq-btn" type="button" data-bs-toggle="collapse" data-bs-target="#faqAdminFee" aria-expanded="false">
+            <div class="faq-icon-wrap" style="background:#f0fdf4;color:#059669;"><i class="bi bi-cash-stack"></i></div>
+            <span class="faq-btn-text">Apakah ada biaya admin per transaksi?</span>
+            <i class="bi bi-chevron-down faq-chevron"></i>
+        </button>
+        <div id="faqAdminFee" class="collapse" data-bs-parent="#accordionFAQ">
+            <div class="faq-body">
+                Transfer sesama pengguna dan pembayaran via QRIS <strong>GRATIS</strong>.
+                Transfer ke rekening bank luar mitra dikenakan biaya flat <strong>Rp 2.500/transaksi</strong>.
             </div>
         </div>
     </div>
 
-    <div class="accordion-item border-0 mb-2 shadow-sm rounded">
-        <h2 class="accordion-header">
-            <button class="accordion-button collapsed rounded" type="button" data-bs-toggle="collapse" data-bs-target="#faqAdminFee">
-                Apakah ada biaya admin untuk setiap transaksi?
-            </button>
-        </h2>
-        <div id="faqAdminFee" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
-            <div class="accordion-body">
-                Sebagian besar transaksi sesama pengguna aplikasi dan pembayaran menggunakan QRIS bersifat <strong>Gratis</strong>. Namun, untuk transfer ke rekening bank di luar mitra strategis, akan dikenakan biaya admin flat sebesar Rp2.500 per transaksi.
-            </div>
-        </div>
+</div>
+
+<!-- Contact card -->
+<div class="faq-contact fade-in-up" style="animation-delay:.2s">
+    <div class="contact-icon"><i class="bi bi-headset"></i></div>
+    <div>
+        <div class="contact-title">Masih punya pertanyaan?</div>
+        <div class="contact-sub">Hubungi tim dukungan Pay Now — tersedia Senin–Jumat, 08.00–17.00 WIB.</div>
     </div>
 </div>

@@ -21,7 +21,18 @@
 
                             <div class="mb-3">
                                 <label class="form-label fw-semibold">Nomor Handphone</label>
-                                <input type="tel" class="form-control" placeholder="Contoh: 08123456xxx" required>
+                                <div class="input-group">
+                                    <input type="tel" class="form-control" id="paylater-nomor-hp"
+                                           placeholder="Contoh: 08123456789" required
+                                           maxlength="13" autocomplete="tel">
+                                    <span class="input-group-text px-3" id="paylater-provider-badge" style="font-size:.78rem;font-weight:600;min-width:90px;justify-content:center;">
+                                        <i class="bi bi-phone text-secondary"></i>
+                                    </span>
+                                </div>
+                                <div id="paylater-provider-info" class="mt-1" style="font-size:.75rem;color:#0369a1;display:none;">
+                                    <i class="bi bi-check-circle-fill me-1 text-success"></i>
+                                    Terdeteksi: <strong id="paylater-provider-name"></strong>
+                                </div>
                             </div>
 
                             <div class="mb-3">

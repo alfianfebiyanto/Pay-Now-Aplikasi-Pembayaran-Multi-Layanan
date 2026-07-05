@@ -1,16 +1,108 @@
-<div class="card border-0 shadow-sm">
-    <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-clock-history me-2"></i>Semua Riwayat Transaksi</h5>
-            <button class="btn btn-sm btn-outline-danger" id="btn-clear-history"><i class="bi bi-trash me-1"></i>Hapus Riwayat</button>
-        </div>
-        <div class="table-responsive">
-            <table class="table table-striped align-middle">
-                <thead class="table-light">
-                    <tr><th>Waktu</th><th>ID Transaksi</th><th>Layanan</th><th>Tujuan/ID</th><th>Nominal</th><th>Status</th></tr>
-                </thead>
-                <tbody id="riwayat-table-body"></tbody>
-            </table>
-        </div>
+<!-- ============ RIWAYAT TRANSAKSI ============ -->
+<style>
+    .riwayat-header-card {
+        background: linear-gradient(135deg, #0c4a6e, #0369a1);
+        border-radius: 16px; padding: 24px 28px; margin-bottom: 24px; color: #fff;
+    }
+    .riwayat-header-card h2 { font-size: 1.15rem; font-weight: 800; margin-bottom: 2px; }
+    .riwayat-header-card p  { font-size: .8rem; color: rgba(255,255,255,.65); margin: 0; }
+
+    .riwayat-table-wrap {
+        background: #fff;
+        border: 1px solid #e0f2fe;
+        border-radius: 16px;
+        box-shadow: 0 2px 12px rgba(0,0,0,.06);
+        overflow: hidden;
+    }
+    .riwayat-table-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex; align-items: center; justify-content: space-between;
+    }
+    .riwayat-table-header .title { font-size: .95rem; font-weight: 700; color: #1e293b; }
+    .btn-hapus {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: #fff0f0; color: #dc2626;
+        border: 1px solid #fecaca; border-radius: 8px;
+        padding: 6px 14px; font-size: .8rem; font-weight: 600;
+        cursor: pointer; transition: all .2s ease;
+    }
+    .btn-hapus:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
+
+    .table-riwayat th {
+        font-size: .68rem; font-weight: 700; letter-spacing: .8px;
+        text-transform: uppercase; color: #94a3b8;
+        background: #f8fafc; padding: 12px 16px; border: 0;
+    }
+    .table-riwayat td {
+        padding: 14px 16px;
+        border-color: #f1f5f9;
+        font-size: .85rem;
+        vertical-align: middle;
+    }
+    .table-riwayat tbody tr { transition: background .15s ease; }
+    .table-riwayat tbody tr:hover { background: #f0f9ff; }
+
+    .trx-icon {
+        width: 34px; height: 34px; border-radius: 10px;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: .9rem; margin-right: 8px; flex-shrink: 0;
+    }
+    .trx-service { font-weight: 600; color: #1e293b; }
+    .trx-id code { font-size: .78rem; color: #64748b; background: #f1f5f9; border-radius: 5px; padding: 2px 6px; }
+
+    .chip-sukses {
+        background: #d1fae5; color: #065f46;
+        border-radius: 20px; padding: 3px 12px;
+        font-size: .72rem; font-weight: 700;
+        display: inline-block;
+    }
+    .amount-debit  { color: #dc2626; font-weight: 700; }
+    .amount-credit { color: #16a34a; font-weight: 700; }
+
+    .empty-state {
+        padding: 60px 20px; text-align: center; color: #94a3b8;
+    }
+    .empty-state i { font-size: 3rem; display: block; margin-bottom: 12px; opacity: .4; }
+    .empty-state p { font-size: .875rem; margin: 0; }
+</style>
+
+<!-- Header -->
+<div class="riwayat-header-card fade-in-up">
+    <h2><i class="bi bi-clock-history me-2"></i>Riwayat Transaksi</h2>
+    <p>Semua catatan transaksi tersimpan secara lokal di perangkat Anda.</p>
+</div>
+
+<!-- Table Card -->
+<div class="riwayat-table-wrap fade-in-up" style="animation-delay:.1s">
+    <div class="riwayat-table-header">
+        <div class="title">Semua Transaksi</div>
+        <button class="btn-hapus" id="btn-clear-history">
+            <i class="bi bi-trash3"></i> Hapus Riwayat
+        </button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-riwayat mb-0">
+            <thead>
+                <tr>
+                    <th>Waktu</th>
+                    <th>ID Transaksi</th>
+                    <th>Layanan</th>
+                    <th>Tujuan</th>
+                    <th>Nominal</th>
+                    <th class="text-end">Status</th>
+                </tr>
+            </thead>
+            <tbody id="riwayat-table-body">
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <i class="bi bi-inbox"></i>
+                            <p>Belum ada riwayat transaksi.</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 </div>

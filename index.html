@@ -3,103 +3,321 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Multi Payment</title>
+    <title>Pay Now — Aplikasi Pembayaran Multi-Layanan</title>
+    <meta name="description" content="Pay Now: Simulasi pembayaran tagihan listrik, PDAM, internet, SPP, dan pulsa berbasis web.">
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 
     <style>
-        body { overflow-x: hidden; background-color: #f0f4f8; }
-        
-        /* --- SIDEBAR RE-COLORED (Light Blue Theme) --- */
-        .sidebar { 
-            min-height: 100vh; 
-            width: 260px; 
-            background-color: #e0f2fe; /* Mengubah background menjadi Biru Muda Lembut (Sky Blue) */
-            transition: all 0.3s ease; 
-            z-index: 1050;
+        /* ============================================
+           DESIGN TOKENS & GLOBAL RESET
+        ============================================ */
+        :root {
+            --sky-50:  #f0f9ff;
+            --sky-100: #e0f2fe;
+            --sky-200: #bae6fd;
+            --sky-400: #38bdf8;
+            --sky-500: #0ea5e9;
+            --sky-600: #0284c7;
+            --sky-700: #0369a1;
+            --sky-900: #0c4a6e;
+
+            --slate-50:  #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-400: #94a3b8;
+            --slate-600: #475569;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
+
+            --sidebar-w: 260px;
+            --sidebar-mini: 72px;
+            --header-h: 64px;
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+
+            --shadow-sm: 0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.05);
+            --shadow-md: 0 4px 16px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.05);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,.12), 0 4px 12px rgba(0,0,0,.06);
+            --shadow-sky: 0 6px 24px rgba(14,165,233,.25);
+
+            --trans: all 0.25s cubic-bezier(.4,0,.2,1);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--slate-100);
+            overflow-x: hidden;
+            color: var(--slate-800);
+            font-size: 0.9375rem;
+        }
+
+        /* ============================================
+           SIDEBAR
+        ============================================ */
+        .sidebar {
+            min-height: 100vh;
+            width: var(--sidebar-w);
+            background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+            border-right: 1px solid var(--sky-200);
             display: flex;
             flex-direction: column;
             flex-shrink: 0;
-            border-right: 1px solid #bae6fd; /* Garis tepi sidebar lembut */
+            transition: var(--trans);
+            z-index: 1050;
+            box-shadow: 2px 0 20px rgba(14,165,233,.06);
         }
-        
-        .sidebar .nav-link { 
-            color: #0369a1; /* Warna teks menu menggunakan Biru Tua agar kontras dan mudah dibaca */
-            padding: 12px 20px; 
-            display: flex; 
-            align-items: center; 
-            gap: 15px; 
-            border-radius: 8px; 
-            margin: 4px 15px; 
-            text-decoration: none; 
-            white-space: nowrap; 
+
+        /* Logo area */
+        .sidebar-logo {
+            height: var(--header-h);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 20px;
+            border-bottom: 1px solid var(--sky-200);
+        }
+        .sidebar-logo .logo-icon {
+            width: 38px; height: 38px;
+            background: linear-gradient(135deg, var(--sky-500), var(--sky-700));
+            border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 1.1rem;
+            box-shadow: var(--shadow-sky);
+            flex-shrink: 0;
+        }
+        .sidebar-logo .logo-text {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--sky-700);
+            letter-spacing: -0.5px;
+        }
+
+        /* Nav items */
+        .sidebar-nav { padding: 12px 10px; flex-grow: 1; }
+        .sidebar-section-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--slate-400);
+            text-transform: uppercase;
+            padding: 12px 12px 6px;
+        }
+
+        .sidebar .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            margin-bottom: 2px;
+            color: var(--slate-600);
+            font-weight: 500;
+            font-size: 0.875rem;
+            text-decoration: none;
+            transition: var(--trans);
+            white-space: nowrap;
+            position: relative;
+        }
+        .sidebar .nav-link .nav-icon {
+            width: 36px; height: 36px;
+            border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem;
+            background: transparent;
+            transition: var(--trans);
+            flex-shrink: 0;
+        }
+        .sidebar .nav-link:hover {
+            background: var(--sky-100);
+            color: var(--sky-700);
+        }
+        .sidebar .nav-link:hover .nav-icon { background: var(--sky-200); }
+
+        .sidebar .nav-link.active {
+            background: linear-gradient(135deg, var(--sky-500), var(--sky-600));
+            color: #fff;
+            box-shadow: var(--shadow-sky);
+        }
+        .sidebar .nav-link.active .nav-icon { background: rgba(255,255,255,.2); color: #fff; }
+
+        /* Sidebar footer */
+        .sidebar-footer {
+            padding: 12px 10px 16px;
+            border-top: 1px solid var(--sky-200);
+        }
+        .sidebar-user {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            background: var(--sky-50);
+        }
+        .sidebar-avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--sky-400), var(--sky-600));
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 0.85rem; font-weight: 700;
+            flex-shrink: 0;
+        }
+        .sidebar-user-name { font-size: 0.8rem; font-weight: 600; color: var(--sky-700); }
+        .sidebar-user-role { font-size: 0.7rem; color: var(--slate-400); }
+
+        /* ============================================
+           DESKTOP MINIMIZE
+        ============================================ */
+        @media (min-width: 992px) {
+            .sidebar.sidebar-minimized { width: var(--sidebar-mini); }
+            .sidebar.sidebar-minimized .logo-text,
+            .sidebar.sidebar-minimized .menu-text,
+            .sidebar.sidebar-minimized .sidebar-section-label,
+            .sidebar.sidebar-minimized .sidebar-user-info { display: none !important; }
+            .sidebar.sidebar-minimized .sidebar-logo { justify-content: center; padding: 0; }
+            .sidebar.sidebar-minimized .nav-link { justify-content: center; padding: 10px 0; }
+            .sidebar.sidebar-minimized .nav-link .nav-icon { margin: 0; }
+            .sidebar.sidebar-minimized .sidebar-user { justify-content: center; padding: 8px; }
+        }
+
+        /* ============================================
+           MOBILE
+        ============================================ */
+        @media (max-width: 991.98px) {
+            .sidebar { position: fixed; left: calc(-1 * var(--sidebar-w)); }
+            .sidebar.show { left: 0; box-shadow: var(--shadow-lg); }
+            .sidebar-overlay {
+                position: fixed; inset: 0;
+                background: rgba(15,23,42,.4);
+                backdrop-filter: blur(2px);
+                z-index: 1040; display: none;
+            }
+            .sidebar-overlay.show { display: block; }
+        }
+
+        /* ============================================
+           CONTENT AREA
+        ============================================ */
+        .content-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            min-width: 0;
+            transition: var(--trans);
+        }
+
+        /* ============================================
+           HEADER
+        ============================================ */
+        header.app-header {
+            height: var(--header-h);
+            background: #fff;
+            border-bottom: 1px solid var(--sky-200);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            gap: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+        .header-toggle-btn {
+            width: 36px; height: 36px;
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-sm);
+            background: transparent;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; color: var(--slate-600);
+            transition: var(--trans);
+        }
+        .header-toggle-btn:hover { background: var(--sky-50); border-color: var(--sky-300); color: var(--sky-600); }
+
+        #page-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--slate-800);
+            letter-spacing: -0.3px;
+        }
+
+        .header-saldo-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--sky-50), #fff);
+            border: 1px solid var(--sky-200);
+            border-radius: var(--radius-lg);
+            padding: 6px 14px;
+            box-shadow: var(--shadow-sm);
+        }
+        .header-saldo-badge .saldo-icon {
+            width: 28px; height: 28px;
+            background: linear-gradient(135deg, var(--sky-400), var(--sky-600));
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 0.8rem;
+        }
+        .header-saldo-badge .saldo-label { font-size: 0.68rem; color: var(--slate-400); font-weight: 500; }
+        .header-saldo-badge .saldo-value { font-size: 0.9rem; font-weight: 700; color: var(--sky-700); }
+
+        /* ============================================
+           MAIN CONTENT
+        ============================================ */
+        main#main-content {
+            padding: 28px;
+            flex-grow: 1;
+        }
+
+        /* ============================================
+           FOOTER
+        ============================================ */
+        footer.app-footer {
+            background: #fff;
+            border-top: 1px solid var(--sky-200);
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        footer.app-footer small {
+            font-size: 0.75rem;
+            color: var(--slate-400);
             font-weight: 500;
         }
-        .sidebar .nav-link:hover { 
-            background-color: #bae6fd; /* Warna saat menu di-hover */
-            color: #0369a1; 
+        footer.app-footer span { color: var(--sky-500); font-weight: 600; }
+
+        /* ============================================
+           GLOBAL UTILITY
+        ============================================ */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
         }
-        .sidebar .nav-link.active { 
-            background-color: #0ea5e9; /* Warna biru cerah saat menu aktif */
-            color: #fff; 
-            font-weight: 600; 
-            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25); /* Efek shadow lembut */
-        }
-        .sidebar .nav-link i { font-size: 1.2rem; min-width: 24px; text-align: center; }
-        
-        /* Warna Teks Logo */
-        .logo-color {
-            color: #0369a1; /* Menyelaraskan warna logo dengan teks menu */
+        .fade-in-up { animation: fadeInUp 0.4s ease both; }
+
+        /* Card base style */
+        .card-premium {
+            background: #fff;
+            border: 1px solid var(--sky-100);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
         }
 
-        .content-area { flex-grow: 1; display: flex; flex-direction: column; min-height: 100vh; min-width: 0; transition: all 0.3s ease; }
-        
-        /* --- HEADER NAVBAR ADJUSTMENT --- */
-        header.navbar { 
-            background-color: #ffffff; 
-            border-bottom: 1px solid #bae6fd; /* Menyelaraskan garis bawah navbar dengan warna tema */
-        }
-        
-        footer { margin-top: auto; background-color: #ffffff; border-top: 1px solid #e2e8f0; }
-
-        /* --- DESKTOP MINIMIZED MODE (>= 992px) --- */
-        @media (min-width: 992px) {
-            .sidebar.sidebar-minimized {
-                width: 78px;
-            }
-            .sidebar.sidebar-minimized .menu-text,
-            .sidebar.sidebar-minimized .logo-text {
-                display: none !important;
-            }
-            .sidebar.sidebar-minimized .nav-link {
-                margin: 4px 10px;
-                padding: 12px 0;
-                justify-content: center;
-                gap: 0;
-            }
-        }
-
-        /* --- MOBILE LAYOUT (< 992px) --- */
-        @media (max-width: 991.98px) {
-            .sidebar {
-                position: fixed;
-                left: -260px;
-            }
-            .sidebar.show {
-                left: 0;
-            }
-            .sidebar-overlay {
-                position: fixed;
-                top: 0; left: 0; right: 0; bottom: 0;
-                background: rgba(0,0,0,0.3);
-                z-index: 1040;
-                display: none;
-            }
-            .sidebar-overlay.show {
-                display: block;
-            }
-        }
+        /* QR Scanner modal */
+        .modal-content { border-radius: var(--radius-lg) !important; border: 0 !important; }
     </style>
 </head>
 <body>
@@ -107,205 +325,239 @@
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <div class="d-flex">
+
+        <!-- ============ SIDEBAR ============ -->
         <aside class="sidebar" id="sidebarContainer">
-            <div class="p-4 text-center d-flex justify-content-between align-items-center" style="height: 73px; border-bottom: 1px solid #bae6fd;">
-                <h4 class="fw-bold mb-0 logo-color d-flex align-items-center justify-content-center w-100">
-                    <span class="logo-text">Pay Now</span>
-                </h4>
-                <button class="btn text-secondary d-lg-none p-0" id="btnSidebarClose"><i class="bi bi-x-lg fs-4"></i></button>
+
+            <!-- Logo -->
+            <div class="sidebar-logo">
+                <div class="logo-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+                <span class="logo-text logo-text-el">Pay Now</span>
+                <button class="btn p-0 ms-auto text-secondary d-lg-none" id="btnSidebarClose">
+                    <i class="bi bi-x-lg fs-5"></i>
+                </button>
             </div>
-            <ul class="nav nav-pills flex-column mb-auto mt-3" id="sidebar-menu">
-                <li><a href="#" class="nav-link active" data-page="dashboard"><i class="bi bi-grid-1x2-fill"></i> <span class="menu-text">Dashboard</span></a></li>
-                <li><a href="#" class="nav-link" data-page="bayar-tagihan"><i class="bi bi-credit-card-2-back"></i> <span class="menu-text">Payment</span></a></li>
-                <li><a href="#" class="nav-link" data-page="riwayat"><i class="bi bi-activity"></i> <span class="menu-text">History Payment</span></a></li>
-                <li><a href="#" class="nav-link" data-page="profil"><i class="bi bi-person-bounding-box"></i> <span class="menu-text">Profil</span></a></li>
-                <li><a href="#" class="nav-link" data-page="faq"><i class="bi bi-patch-question"></i> <span class="menu-text">Help / FAQ</span></a></li>
-            </ul>
+
+            <!-- Nav -->
+            <nav class="sidebar-nav">
+                <div class="sidebar-section-label menu-text">Menu Utama</div>
+                <ul class="nav nav-pills flex-column mb-0" id="sidebar-menu">
+                    <li>
+                        <a href="#" class="nav-link active" data-page="dashboard">
+                            <span class="nav-icon"><i class="bi bi-grid-1x2-fill"></i></span>
+                            <span class="menu-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="bayar-tagihan">
+                            <span class="nav-icon"><i class="bi bi-credit-card-2-back-fill"></i></span>
+                            <span class="menu-text">Bayar Tagihan</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="top-up">
+                            <span class="nav-icon"><i class="bi bi-wallet2"></i></span>
+                            <span class="menu-text">Top Up</span>
+                        </a>
+                    </li>
+
+                    <div class="sidebar-section-label menu-text mt-2">Akun</div>
+                    <li>
+                        <a href="#" class="nav-link" data-page="riwayat">
+                            <span class="nav-icon"><i class="bi bi-clock-history"></i></span>
+                            <span class="menu-text">Riwayat</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="profil">
+                            <span class="nav-icon"><i class="bi bi-person-fill"></i></span>
+                            <span class="menu-text">Profil</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="faq">
+                            <span class="nav-icon"><i class="bi bi-patch-question-fill"></i></span>
+                            <span class="menu-text">Bantuan / FAQ</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- User footer -->
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <div class="sidebar-avatar" id="sidebar-avatar-initials">A</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name" id="sidebar-user-name">Alfian</div>
+                        <div class="sidebar-user-role">Member Aktif</div>
+                    </div>
+                </div>
+            </div>
+
         </aside>
 
+        <!-- ============ CONTENT AREA ============ -->
         <div class="content-area">
-            <header class="navbar navbar-expand navbar-light px-4 py-2">
-                <button class="btn btn-outline-sky me-3 d-lg-none" id="btnSidebarToggle" style="border-color: #0ea5e9; color: #0ea5e9;">
-                    <i class="bi bi-list fs-4"></i>
+
+            <!-- Header -->
+            <header class="app-header">
+                <!-- Mobile toggle -->
+                <button class="header-toggle-btn d-lg-none" id="btnSidebarToggle">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <!-- Desktop minimize toggle -->
+                <button class="header-toggle-btn d-none d-lg-flex" id="btnDesktopToggle">
+                    <i class="bi bi-layout-sidebar fs-6"></i>
                 </button>
 
-                <button class="btn btn-outline-secondary btn-sm me-3 d-none d-lg-inline-flex align-items-center" id="btnDesktopToggle" style="height: 32px;">
-                    <i class="bi bi-list fs-6 lh-1"></i>
-                </button>
+                <span id="page-title">Dashboard</span>
 
-                <span class="navbar-brand mb-0 h1 fs-5 text-dark fw-semibold" id="page-title"></span>
                 <div class="ms-auto d-flex align-items-center gap-3">
-                    <span class="badge bg-white text-dark border p-2" style="border-color: #bae6fd !important;">
-                        <i class="bi bi-wallet2 text-info me-1" style="color: #0ea5e9 !important;"></i> <span class="d-none d-sm-inline text-secondary"></span> <b id="global-saldo" style="color: #0369a1;"></b>
-                    </span>
+                    <!-- Saldo badge -->
+                    <div class="header-saldo-badge">
+                        <div class="saldo-icon"><i class="bi bi-wallet2"></i></div>
+                        <div>
+                            <div class="saldo-label">Saldo Aktif</div>
+                            <div class="saldo-value" id="global-saldo">Rp 0</div>
+                        </div>
+                    </div>
+                    <!-- Avatar -->
+                    <div class="sidebar-avatar" style="width:36px;height:36px;font-size:.8rem;cursor:pointer;" id="header-avatar">A</div>
                 </div>
             </header>
 
-            <main class="p-4" id="main-content">
-                <div class="text-center py-5 text-secondary">Memuat halaman...</div>
+            <!-- Main -->
+            <main id="main-content" class="fade-in-up">
+                <div class="text-center py-5 text-secondary">
+                    <div class="spinner-border spinner-border-sm text-sky mb-2" style="color:var(--sky-500)"></div>
+                    <div style="font-size:.85rem">Memuat halaman...</div>
+                </div>
             </main>
 
-            <footer class="text-center py-3 text-muted">
-                <small>&copy; 2026 Pay Now Apps. All Rights Reserved. Powered By Alfian</small>
+            <!-- Footer -->
+            <footer class="app-footer">
+                <small>© 2026 <span>Pay Now</span> — All Rights Reserved. Powered by Alfian</small>
             </footer>
+
         </div>
     </div>
 
+    <!-- QR Scanner Modal (Global) -->
     <div class="modal fade" id="modalQrScanner" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow text-dark">
-                <div class="modal-header border-0 bg-dark text-white">
-                    <h5 class="modal-title fw-bold"><i class="bi bi-qr-code-scan me-2 text-warning"></i>Pindai QRIS Finansial</h5>
-                    <button type="button" class="btn-close btn-close-white" id="btn-close-scanner" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-content shadow-lg border-0">
+                <div class="modal-header border-0" style="background:linear-gradient(135deg,#0f172a,#1e293b);">
+                    <h5 class="modal-title fw-bold text-white">
+                        <i class="bi bi-qr-code-scan me-2 text-warning"></i>Pindai QRIS
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" id="btn-close-scanner" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-3 bg-light text-center">
-                    <div id="qr-reader" class="mx-auto rounded-3 overflow-hidden shadow-sm" style="width: 100%; max-width: 400px; background: #000;"></div>
-                    <p class="text-muted small mt-2 mb-0"><i class="bi bi-info-circle me-1"></i>Posisikan kode QRIS Anda tepat di dalam kotak kamera.</p>
+                    <div id="qr-reader" class="mx-auto rounded-3 overflow-hidden" style="width:100%;max-width:400px;background:#000;"></div>
+                    <p class="text-muted small mt-2 mb-0">
+                        <i class="bi bi-info-circle me-1"></i>Posisikan kode QRIS tepat di dalam kotak kamera.
+                    </p>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- Scripts -->
     <script src="https://unpkg.com/html5-qrcode"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Data simulasi (billData, prefixProvider) harus dimuat SEBELUM app.js -->
+    <script src="data.js"></script>
     <script src="app.js"></script>
 
     <script>
-        const sidebar = document.getElementById('sidebarContainer');
-        const overlay = document.getElementById('sidebarOverlay');
-        const toggleBtnMobile = document.getElementById('btnSidebarToggle');
-        const closeBtnMobile = document.getElementById('btnSidebarClose');
-        const toggleBtnDesktop = document.getElementById('btnDesktopToggle');
+        /* ============ SIDEBAR TOGGLE ============ */
+        const sidebar  = document.getElementById('sidebarContainer');
+        const overlay  = document.getElementById('sidebarOverlay');
+        const btnMob   = document.getElementById('btnSidebarToggle');
+        const btnClose = document.getElementById('btnSidebarClose');
+        const btnDesk  = document.getElementById('btnDesktopToggle');
 
-        function toggleSidebarMobile() {
+        function toggleMobile() {
             sidebar.classList.toggle('show');
             overlay.classList.toggle('show');
         }
 
-        if(toggleBtnMobile) toggleBtnMobile.addEventListener('click', toggleSidebarMobile);
-        if(closeBtnMobile) closeBtnMobile.addEventListener('click', toggleSidebarMobile);
-        if(overlay) overlay.addEventListener('click', toggleSidebarMobile);
-
-        if(toggleBtnDesktop) {
-            toggleBtnDesktop.addEventListener('click', () => {
-                sidebar.classList.toggle('sidebar-minimized');
-            });
-        }
+        btnMob  && btnMob.addEventListener('click', toggleMobile);
+        btnClose && btnClose.addEventListener('click', toggleMobile);
+        overlay  && overlay.addEventListener('click', toggleMobile);
+        btnDesk  && btnDesk.addEventListener('click', () => sidebar.classList.toggle('sidebar-minimized'));
 
         document.querySelectorAll('#sidebar-menu .nav-link').forEach(link => {
             link.addEventListener('click', () => {
-                if (window.innerWidth < 992) {
-                    toggleSidebarMobile();
-                }
+                if (window.innerWidth < 992) toggleMobile();
             });
         });
-    </script>
 
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const modalScannerElement = document.getElementById('modalQrScanner');
-            let html5QrcodeScanner = null;
-            let qrModalInstance = null;
+        /* ============ SYNC AVATAR INITIALS ============ */
+        function syncAvatarInitials() {
+            const name = localStorage.getItem('payapps_profile_name') || 'A';
+            const init = name.charAt(0).toUpperCase();
+            const els = document.querySelectorAll('#sidebar-avatar-initials, #header-avatar');
+            els.forEach(el => el ? el.textContent = init : null);
+            const nameEl = document.getElementById('sidebar-user-name');
+            if (nameEl) nameEl.textContent = name;
+        }
+        syncAvatarInitials();
+        window.addEventListener('storage', syncAvatarInitials);
 
-            if (modalScannerElement) {
-                qrModalInstance = new bootstrap.Modal(modalScannerElement);
-            }
+        /* ============ QR SCANNER ============ */
+        document.addEventListener('DOMContentLoaded', function () {
+            const modalEl = document.getElementById('modalQrScanner');
+            let scanner = null;
+            let modalInstance = modalEl ? new bootstrap.Modal(modalEl) : null;
 
-            // MENGGUNAKAN DELEGASI GLOBAL: Menangkap klik tombol QRIS meski baru di-load via AJAX/app.js
-            document.addEventListener('click', function (e) {
-                const btnQrScan = e.target.closest('#btn-qr-scan');
-                if (btnQrScan) {
-                    if (qrModalInstance) qrModalInstance.show();
-                }
+            document.addEventListener('click', e => {
+                if (e.target.closest('#btn-qr-scan') && modalInstance) modalInstance.show();
             });
 
-            // Kamera dinyalakan setelah modal selesai beranimasi muncul
-            if (modalScannerElement) {
-                modalScannerElement.addEventListener('shown.bs.modal', function () {
+            if (modalEl) {
+                modalEl.addEventListener('shown.bs.modal', () => {
                     setTimeout(() => {
                         try {
-                            if (!html5QrcodeScanner) {
-                                html5QrcodeScanner = new Html5Qrcode("qr-reader");
-                            }
-
-                            if (html5QrcodeScanner.isScanning) {
-                                html5QrcodeScanner.stop().then(() => startScanning());
-                            } else {
-                                startScanning();
-                            }
-                        } catch (error) {
-                            console.error("Gagal inisialisasi library scanner:", error);
-                        }
-                    }, 200); // Jeda micro agar layouting div #qr-reader stabil
+                            if (!scanner) scanner = new Html5Qrcode('qr-reader');
+                            if (scanner.isScanning) {
+                                scanner.stop().then(startScan);
+                            } else { startScan(); }
+                        } catch(err) { console.error(err); }
+                    }, 200);
                 });
-
-                // Mematikan aliran kamera saat modal ditutup
-                modalScannerElement.addEventListener('hidden.bs.modal', function () {
-                    stopCamera();
-                });
+                modalEl.addEventListener('hidden.bs.modal', stopScan);
             }
 
-            function startScanning() {
-                html5QrcodeScanner.start(
-                    { facingMode: "environment" }, 
-                    { fps: 15, qrbox: { width: 250, height: 250 } }, 
-                    onScanSuccess, 
-                    onScanFailure
+            function startScan() {
+                scanner.start(
+                    { facingMode: 'environment' },
+                    { fps: 15, qrbox: { width: 250, height: 250 } },
+                    onSuccess, () => {}
                 ).catch(err => {
-                    console.error("Kamera diblokir atau absen:", err);
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Kamera Tidak Terbuka',
-                        text: 'Akses ditolak. Pastikan menggunakan tautan localhost/HTTPS dan beri izin kamera di browser.',
-                        confirmButtonColor: '#ef4444'
-                    });
-                    if (qrModalInstance) qrModalInstance.hide();
+                    Swal.fire({ icon:'error', title:'Kamera Tidak Terbuka',
+                        text:'Pastikan menggunakan localhost/HTTPS dan beri izin kamera.',
+                        confirmButtonColor:'#ef4444' });
+                    if (modalInstance) modalInstance.hide();
                 });
             }
 
-            function stopCamera() {
-                if (html5QrcodeScanner && html5QrcodeScanner.isScanning) {
-                    html5QrcodeScanner.stop().catch(err => console.error("Gagal matikan kamera:", err));
-                }
+            function stopScan() {
+                if (scanner && scanner.isScanning) scanner.stop().catch(console.error);
             }
 
-            function onScanSuccess(decodedText, decodedResult) {
-                stopCamera();
-
-                Swal.fire({
-                    title: 'Mendekripsi QRIS',
-                    html: '<span class="text-secondary" style="font-size: 0.85rem;">Menganalisis payload data enkripsi kode QRIS...</span>',
-                    allowOutsideClick: false,
-                    showConfirmButton: false,
-                    didOpen: () => { Swal.showLoading(); }
-                });
-
+            function onSuccess(text) {
+                stopScan();
+                Swal.fire({ title:'Mendekripsi QRIS', html:'<span class="text-secondary small">Menganalisis payload QRIS...</span>',
+                    allowOutsideClick: false, showConfirmButton: false, didOpen: () => Swal.showLoading() });
                 setTimeout(() => {
-                    if (qrModalInstance) qrModalInstance.hide();
-                    
-                    const Toast = Swal.mixin({
-                        toast: true,
-                        position: 'top-end',
-                        showConfirmButton: false,
-                        timer: 3500,
-                        timerProgressBar: true
-                    });
-
-                    Toast.fire({
-                        icon: 'success',
-                        title: 'QRIS Berhasil Dibaca',
-                        html: `<div class="text-secondary" style="font-size: 0.825rem; text-align: left;">Payload: <code class="text-dark fw-bold">${decodedText.substring(0, 30)}...</code></div>`
-                    });
-
-                    if (typeof loadPage === "function") {
-                        setTimeout(() => loadPage('bayar-tagihan'), 1500);
-                    }
+                    if (modalInstance) modalInstance.hide();
+                    Swal.mixin({ toast:true, position:'top-end', showConfirmButton:false, timer:3500, timerProgressBar:true })
+                        .fire({ icon:'success', title:'QRIS Berhasil Dibaca',
+                            html:`<div class="small text-secondary">Payload: <code>${text.substring(0,30)}...</code></div>` });
+                    if (typeof loadPage === 'function') setTimeout(() => loadPage('bayar-tagihan'), 1500);
                 }, 1500);
-            }
-
-            function onScanFailure(error) {
-                // Diabaikan demi kestabilan frame rate render video
             }
         });
     </script>

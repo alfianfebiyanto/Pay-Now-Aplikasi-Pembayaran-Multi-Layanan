@@ -23,215 +23,166 @@ function updateGlobalUI() {
     document.getElementById('global-saldo').innerText = formatRp(getSaldo());
 }
 
-// Inisialisasi Data Dummy Gabungan PDAM, PLN & WIFI di LocalStorage
-(function initDummyStorage() {
-    if (!localStorage.getItem('data_tagihan')) {
-        const dummyData = [
-            { id: "98237645", tipe: "PDAM", nama: "Andi Wijaya", periode: "Juni 2026", jumlah: 345000, total: 350000, jatuh_tempo: "20-07-2026" },
-            { id: "87349123", tipe: "PDAM", nama: "Budi Santoso", periode: "Juni 2026", jumlah: 245000, total: 250000, jatuh_tempo: "20-07-2026" },
-            { id: "45723890", tipe: "PDAM", nama: "Siti Rahma",  periode: "Juni 2026", jumlah: 195000, total: 200000, jatuh_tempo: "20-07-2026" },
-            { id: "53219876543", tipe: "PLN", nama: "Andi Saputra", periode: "Juni 2026", jumlah: 147000, total: 150000, jatuh_tempo: "25-07-2026" },
-            { id: "53214567890", tipe: "PLN", nama: "Dewi Lestari", periode: "Juni 2026", jumlah: 297000, total: 300000, jatuh_tempo: "25-07-2026" },
-            
-            // DATA DUMMY BARU: Internet & Wi-Fi
-            { id: "10239847", tipe: "WIFI", nama: "Rian Hidayat", periode: "Juni 2026", jumlah: 325000, total: 330000, jatuh_tempo: "15-07-2026" },
-            { id: "20485739", tipe: "WIFI", nama: "Farhan Malik", periode: "Juni 2026", jumlah: 445000, total: 450000, jatuh_tempo: "15-07-2026" }
-        ];
-        localStorage.setItem('data_tagihan', JSON.stringify(dummyData));
-    }
+// Data dummy dikelola di data.js (billData, prefixProvider, findTagihan, findMahasiswa)
+// Tidak ada lagi hardcode data di app.js — semua bersumber dari data.js
 
-})();
-
-(function initDummyStorage() {
-    if (!localStorage.getItem('data_pendidikan')) {
-        const dummyPendidikan = [
-            {
-                nim: "1234567890222",
-                institusi: "Universitas Pamulang",
-                nama: "Zakaria",
-                periode: "SPP Semester Ganjil 2025/2026",
-                tagihan: [
-                    { id: "c1", kode: "SPP-011", nama: "Cicilan ke 1", nominal: 300000, lunas: true },
-                    { id: "c2", kode: "SPP-022", nama: "Cicilan ke 2", nominal: 300000, lunas: true },
-                    { id: "c3", kode: "SPP-033", nama: "Cicilan ke 3", nominal: 300000, lunas: false },
-                    { id: "uts", kode: "UTS-011", nama: "UTS", nominal: 400000, lunas: false },
-                    { id: "c4", kode: "SPP-044", nama: "Cicilan ke 4", nominal: 300000, lunas: false },
-                    { id: "c5", kode: "SPP-055", nama: "Cicilan ke 5", nominal: 300000, lunas: false },
-                    { id: "c6", kode: "SPP-066", nama: "Cicilan ke 6", nominal: 300000, lunas: false },
-                    { id: "uas", kode: "UAS-011", nama: "UAS", nominal: 400000, lunas: false }
-                ]
-            },
-            {
-                nim: "123456789012",
-                institusi: "Universitas Pamulang",
-                nama: "Ucup",
-                periode: "SPP Semester Ganjil 2025/2026",
-                tagihan: [
-                    { id: "c1", kode: "SPP-011", nama: "Cicilan ke 1", nominal: 300000, lunas: true },
-                    { id: "c2", kode: "SPP-022", nama: "Cicilan ke 2", nominal: 300000, lunas: true },
-                    { id: "c3", kode: "SPP-033", nama: "Cicilan ke 3", nominal: 300000, lunas: false },
-                    { id: "uts", kode: "UTS-011", nama: "UTS", nominal: 400000, lunas: false },
-                    { id: "c4", kode: "SPP-044", nama: "Cicilan ke 4", nominal: 300000, lunas: false },
-                    { id: "c5", kode: "SPP-055", nama: "Cicilan ke 5", nominal: 300000, lunas: false },
-                    { id: "c6", kode: "SPP-066", nama: "Cicilan ke 6", nominal: 300000, lunas: false },
-                    { id: "uas", kode: "UAS-011", nama: "UAS", nominal: 400000, lunas: false }
-                ]
-            },
-                        {
-                nim: "123456789456",
-                institusi: "Universitas Pamulang",
-                nama: "Mulyana Drajat",
-                periode: "SPP Semester Ganjil 2025/2026",
-                tagihan: [
-                    { id: "c1", kode: "SPP-011", nama: "Cicilan ke 1", nominal: 300000, lunas: true },
-                    { id: "c2", kode: "SPP-022", nama: "Cicilan ke 2", nominal: 300000, lunas: true },
-                    { id: "c3", kode: "SPP-033", nama: "Cicilan ke 3", nominal: 300000, lunas: false },
-                    { id: "uts", kode: "UTS-011", nama: "UTS", nominal: 400000, lunas: false },
-                    { id: "c4", kode: "SPP-044", nama: "Cicilan ke 4", nominal: 300000, lunas: false },
-                    { id: "c5", kode: "SPP-055", nama: "Cicilan ke 5", nominal: 300000, lunas: false },
-                    { id: "c6", kode: "SPP-066", nama: "Cicilan ke 6", nominal: 300000, lunas: false },
-                    { id: "uas", kode: "UAS-011", nama: "UAS", nominal: 400000, lunas: false }
-                ]
-            }
-        ];
-        localStorage.setItem('data_pendidikan', JSON.stringify(dummyPendidikan));
-    }
-})();
-
+        // ============================================================
+        // ENGINE PENDIDIKAN — Menggunakan billData.spp dari data.js
+        // ============================================================
         function initEnginePendidikan() {
-            const inputNim = document.getElementById('edu-nim');
+            const inputNim        = document.getElementById('edu-nim');
             const selectInstitusi = document.getElementById('edu-institusi');
             const selectItemBayar = document.getElementById('edu-item-bayar');
-            const selectMetode = document.getElementById('edu-metode');
+            const selectMetode    = document.getElementById('edu-metode');
             const containerDetail = document.getElementById('edu-detail-tagihan');
-            const btnSubmit = document.getElementById('edu-btn-submit');
-            const wrapperInstruksi = document.getElementById('edu-instruksi-wrapper');
-            const hiddenNominalFix = document.getElementById('edu-nominal-fix');
+            const btnSubmit       = document.getElementById('edu-btn-submit');
+            const wrapperInstruksi= document.getElementById('edu-instruksi-wrapper');
+            const hiddenNominalFix= document.getElementById('edu-nominal-fix');
 
-            let currentMahasiswa = null;
+            let currentMahasiswa = null; // { nim, name, institution, faculty, period, installments[] }
 
-            if (inputNim && selectInstitusi) {
-                inputNim.addEventListener('input', jalankanPencarian);
-                selectInstitusi.addEventListener('change', jalankanPencarian);
+            if (!inputNim || !selectInstitusi) return;
 
-                function jalankanPencarian() {
-                    const nimValue = inputNim.value.trim();
-                    const institusiValue = selectInstitusi.value;
-                    const dbPendidikan = JSON.parse(localStorage.getItem('data_pendidikan')) || [];
+            // Jalankan pencarian setiap kali NIM atau institusi berubah
+            inputNim.addEventListener('input',          jalankanPencarian);
+            selectInstitusi.addEventListener('change',  jalankanPencarian);
 
-                    currentMahasiswa = dbPendidikan.find(m => m.nim === nimValue && m.institusi === institusiValue);
+            function jalankanPencarian() {
+                const nimValue      = inputNim.value.trim();
+                const institusiVal  = selectInstitusi.value;
 
-                    if (currentMahasiswa) {
-                        renderTabelRincian(currentMahasiswa.tagihan, currentMahasiswa.periode, currentMahasiswa.nama, currentMahasiswa.nim);
+                // Cari dari billData (data.js) menggunakan helper findMahasiswa()
+                currentMahasiswa = findMahasiswa(nimValue, institusiVal);
 
-                        // --- MODIFIKASI: Menambahkan KODE TAGIHAN di dalam Dropdown Pilihan ---
-                        let opsiHtml = '<option value="" disabled selected>Pilih item cicilan...</option>';
-                        let adaTagihanBelumLunas = false;
-                        let totalSemuaBelumLunas = 0;
+                if (currentMahasiswa) {
+                    // Tampilkan tabel rincian semua cicilan
+                    renderTabelRincian(currentMahasiswa.installments, currentMahasiswa.period,
+                                       currentMahasiswa.name, currentMahasiswa.nim);
 
-                        currentMahasiswa.tagihan.forEach(item => {
-                            if (!item.lunas) {
-                                opsiHtml += `<option value="${item.id}">${item.kode} - ${item.nama} </option>`;
-                                totalSemuaBelumLunas += item.nominal;
-                                adaTagihanBelumLunas = true;
-                            }
+                    // Isi dropdown cicilan hanya dengan yang belum lunas
+                    const belumLunas = currentMahasiswa.installments.filter(i => i.status === 'unpaid');
+                    if (belumLunas.length > 0) {
+                        let opsiHtml = '<option value="" disabled selected>Pilih komponen cicilan...</option>';
+                        belumLunas.forEach(item => {
+                            opsiHtml += `<option value="${item.id}">${item.code} — ${item.desc}</option>`;
                         });
-
-                        if (adaTagihanBelumLunas) {
-                            opsiHtml += `<option value="ALL"> Pilih Semua Komponen </option>`;
-                            selectItemBayar.removeAttribute('disabled');
-                        } else {
-                            opsiHtml = '<option value="" disabled>Semua komponen SPP sudah lunas!</option>';
-                            selectItemBayar.setAttribute('disabled', 'true');
-                        }
-
+                        opsiHtml += `<option value="ALL">💰 Bayar Semua Komponen (${belumLunas.length} item)</option>`;
                         selectItemBayar.innerHTML = opsiHtml;
-                        selectMetode.removeAttribute('disabled');
-                        btnSubmit.removeAttribute('disabled');
+                        selectItemBayar.removeAttribute('disabled');
                     } else {
-                        containerDetail.innerHTML = `<div class="alert alert-warning py-2 text-xs mb-0"><i class="bi bi-exclamation-triangle-fill me-1"></i> Data mahasiswa tidak ditemukan pada institusi ini.</div>`;
-                        containerDetail.classList.remove('d-none');
-                        selectItemBayar.innerHTML = '<option value="" disabled selected>Masukkan NIM terlebih dahulu...</option>';
+                        selectItemBayar.innerHTML = '<option value="" disabled>✅ Semua komponen SPP sudah lunas!</option>';
                         selectItemBayar.setAttribute('disabled', 'true');
-                        selectMetode.setAttribute('disabled', 'true');
-                        btnSubmit.setAttribute('disabled', 'true');
-                        wrapperInstruksi.innerHTML = `<p class="text-muted small m-0">Silakan isi data mahasiswa untuk memunculkan detail struktur biaya.</p>`;
                     }
+
+                    selectMetode.removeAttribute('disabled');
+                    btnSubmit.removeAttribute('disabled');
+
+                } else {
+                    // NIM tidak ditemukan
+                    containerDetail.innerHTML = `
+                        <div class="alert alert-warning py-2 mb-0" style="font-size:.82rem">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                            Data mahasiswa tidak ditemukan untuk NIM <strong>${nimValue}</strong> pada institusi ini.
+                        </div>`;
+                    containerDetail.classList.remove('d-none');
+                    selectItemBayar.innerHTML = '<option value="" disabled selected>Masukkan NIM terlebih dahulu...</option>';
+                    selectItemBayar.setAttribute('disabled', 'true');
+                    selectMetode.setAttribute('disabled', 'true');
+                    btnSubmit.setAttribute('disabled', 'true');
+                    wrapperInstruksi.innerHTML = `<p class="text-muted small m-0">Silakan isi data mahasiswa yang valid.</p>`;
                 }
-
-                selectItemBayar.addEventListener('change', function() {
-                    if (!currentMahasiswa) return;
-
-                    const pilihan = this.value;
-                    let selectedNominal = 0;
-
-                    if (pilihan === 'ALL') {
-                        const listBelumLunas = currentMahasiswa.tagihan.filter(i => !i.lunas);
-                        renderTabelRincian(listBelumLunas, currentMahasiswa.periode, currentMahasiswa.nama, currentMahasiswa.nim, true);
-                        selectedNominal = listBelumLunas.reduce((acc, curr) => acc + curr.nominal, 0);
-                    } else {
-                        const itemTerpilih = currentMahasiswa.tagihan.filter(i => i.id === pilihan);
-                        renderTabelRincian(itemTerpilih, currentMahasiswa.periode, currentMahasiswa.nama, currentMahasiswa.nim, true);
-                        if(itemTerpilih.length > 0) selectedNominal = itemTerpilih[0].nominal;
-                    }
-                    
-                    hiddenNominalFix.value = selectedNominal;
-                });
-
-                selectMetode.addEventListener('change', function() {
-                    const metode = this.value;
-                    let htmlContent = '';
-                    if (metode === 'Virtual Account') {
-                        htmlContent = `<div class="p-3 bg-white rounded border border-info border-opacity-25 text-start animate__animated animate__fadeIn" style="font-size: 0.85rem;"><small class="text-muted d-block mb-1 fw-medium">Nomor Virtual Account</small><span class="fs-6 fw-bold text-info tracking-wide d-block">89429${Math.floor(100000 + Math.random() * 900000)}</span></div>`;
-                    } else if (metode === 'QRIS') {
-                        htmlContent = `<div class="p-2 bg-white rounded border border-primary border-opacity-25 text-center animate__animated animate__fadeIn"><div class="bg-white p-2 d-inline-block rounded border mb-1"><i class="bi bi-qr-code text-dark" style="font-size: 3rem;"></i></div><small class="text-xs text-muted d-block">Pindai QRIS Institusi</small></div>`;
-                    } else if (metode === 'Kasir') {
-                        htmlContent = `<div class="p-3 bg-white rounded border border-warning border-opacity-25 text-start animate__animated animate__fadeIn" style="font-size: 0.85rem;"><small class="text-muted d-block mb-1">Kode Pembayaran Toko</small><span class="fs-6 fw-bold text-warning tracking-wide d-block">EDU-${Math.floor(100000 + Math.random() * 900000)}</span></div>`;
-                    }
-                    wrapperInstruksi.innerHTML = htmlContent;
-                });
             }
 
-            // --- MODIFIKASI: Render Tabel Rincian dengan Kolom KODE ---
+            // Event: ketika komponen yang akan dibayar dipilih
+            selectItemBayar.addEventListener('change', function () {
+                if (!currentMahasiswa) return;
+                const pilihan = this.value;
+                let selectedNominal = 0;
+
+                if (pilihan === 'ALL') {
+                    const belumLunas = currentMahasiswa.installments.filter(i => i.status === 'unpaid');
+                    renderTabelRincian(belumLunas, currentMahasiswa.period,
+                                       currentMahasiswa.name, currentMahasiswa.nim, true);
+                    selectedNominal = belumLunas.reduce((acc, i) => acc + i.amount, 0);
+                } else {
+                    const terpilih = currentMahasiswa.installments.filter(i => i.id === pilihan);
+                    renderTabelRincian(terpilih, currentMahasiswa.period,
+                                       currentMahasiswa.name, currentMahasiswa.nim, true);
+                    if (terpilih.length > 0) selectedNominal = terpilih[0].amount;
+                }
+                hiddenNominalFix.value = selectedNominal;
+            });
+
+            // Event: instruksi pembayaran berubah sesuai metode dipilih
+            selectMetode.addEventListener('change', function () {
+                const metode = this.value;
+                let htmlContent = '';
+                if (metode === 'Virtual Account') {
+                    const vaNumber = '89429' + Math.floor(100000 + Math.random() * 900000);
+                    htmlContent = `<div class="p-3 bg-white rounded border" style="font-size:.85rem">
+                        <small class="text-muted d-block mb-1 fw-semibold">Nomor Virtual Account</small>
+                        <span class="fs-5 fw-bold d-block mb-1" style="letter-spacing:1px;color:#0369a1">${vaNumber}</span>
+                        <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Transfer tepat sesuai nominal ke nomor VA ini.</small></div>`;
+                } else if (metode === 'QRIS') {
+                    htmlContent = `<div class="p-3 bg-white rounded border text-center">
+                        <small class="text-muted d-block mb-2 fw-semibold">Scan QRIS untuk Membayar</small>
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=PayNow-EDU-${currentMahasiswa ? currentMahasiswa.nim : 'SPP'}" class="img-fluid" alt="QRIS">
+                        <div class="text-danger fw-semibold mt-1" style="font-size:.78rem">Berlaku 5 menit</div></div>`;
+                } else if (metode === 'Kasir') {
+                    const kodeKasir = 'EDU-' + Math.floor(100000 + Math.random() * 900000);
+                    htmlContent = `<div class="p-3 bg-white rounded border" style="font-size:.85rem">
+                        <small class="text-muted d-block mb-1 fw-semibold">Kode Bayar Kasir (Alfamart/Indomaret)</small>
+                        <span class="fs-5 fw-bold d-block" style="color:#b45309;letter-spacing:1px">${kodeKasir}</span>
+                        <small class="text-muted">Tunjukkan kode ini ke kasir untuk membayar.</small></div>`;
+                }
+                wrapperInstruksi.innerHTML = htmlContent;
+            });
+
+            // ---- Render tabel rincian cicilan ----
             function renderTabelRincian(arrayTagihan, periode, namaMhs, nimMhs, isFilterMode = false) {
                 let barisHtml = '';
                 let grandTotal = 0;
 
                 arrayTagihan.forEach(item => {
-                    const statusIcon = item.lunas 
-                        ? '<span class="text-success fw-bold"><i class="bi bi-check-lg"></i></span>' 
-                        : '<span class="text-danger fw-bold"><i class="bi bi-x-lg"></i></span>';
-                    
+                    const isPaid = item.status === 'paid';
+                    const statusIcon = isPaid
+                        ? '<span class="text-success fw-bold"><i class="bi bi-check-circle-fill"></i></span>'
+                        : '<span class="text-danger fw-bold"><i class="bi bi-x-circle-fill"></i></span>';
+
                     barisHtml += `
                         <tr>
-                            <td class="py-1"><span class="badge bg-light text-secondary border fw-mono me-1" style="font-size: 0.7rem;">${item.kode}</span></td>
-                            <td class="py-1 text-secondary">${item.nama}</td>
-                            <td class="py-1 fw-semibold text-end">Rp ${item.nominal.toLocaleString('id-ID')}</td>
+                            <td class="py-1">
+                                <span class="badge bg-light text-secondary border" style="font-size:.7rem">${item.code}</span>
+                            </td>
+                            <td class="py-1 text-secondary" style="font-size:.82rem">${item.desc}</td>
+                            <td class="py-1 fw-semibold text-end" style="white-space:nowrap">Rp ${item.amount.toLocaleString('id-ID')}</td>
                             <td class="py-1 text-end">${statusIcon}</td>
                         </tr>`;
-                    grandTotal += item.nominal;
+                    grandTotal += item.amount;
                 });
 
                 containerDetail.innerHTML = `
-                    <div class="border rounded bg-white p-3 animate__animated animate__fadeIn" style="font-size: 0.85rem;">
+                    <div class="border rounded bg-white p-3" style="font-size:.85rem">
                         <div class="mb-3 pb-2 border-bottom">
-                            <span class="d-block fw-bold text-dark fs-6">${periode}</span>
-                            <div class="text-muted mt-1" style="font-size: 0.8rem;">
-                                <div>Nama Mahasiswa : <span class="text-dark fw-medium">${namaMhs}</span></div>
-                                <div>NIM : <span class="text-dark fw-medium">${nimMhs}</span></div>
+                            <span class="d-block fw-bold text-dark">${periode}</span>
+                            <div class="text-muted mt-1" style="font-size:.78rem">
+                                <div>Nama : <strong class="text-dark">${namaMhs}</strong></div>
+                                <div>NIM  : <strong class="text-dark">${nimMhs}</strong></div>
                             </div>
                         </div>
                         <table class="table table-sm table-borderless mb-0">
                             <thead>
-                                <tr class="border-bottom text-muted mb-1" style="font-size: 0.75rem;">
+                                <tr class="border-bottom text-muted" style="font-size:.7rem">
                                     <th>Kode</th><th>Komponen</th><th class="text-end">Biaya</th><th class="text-end">Status</th>
                                 </tr>
                             </thead>
                             <tbody>${barisHtml}</tbody>
                             <tfoot>
                                 <tr class="border-top">
-                                    <td class="fw-bold text-dark pt-2" colspan="2">${isFilterMode ? 'Total Bayar' : 'Total Seluruh'}</td>
-                                    <td class="fw-bold text-success text-end pt-2" style="font-size: 1rem;" colspan="2">Rp ${grandTotal.toLocaleString('id-ID')}</td>
+                                    <td colspan="2" class="fw-bold text-dark pt-2">${isFilterMode ? 'Total Bayar' : 'Total Semua'}</td>
+                                    <td colspan="2" class="fw-bold text-end pt-2" style="color:#059669;font-size:1rem">
+                                        Rp ${grandTotal.toLocaleString('id-ID')}
+                                    </td>
                                 </tr>
                             </tfoot>
                         </table>
@@ -310,15 +261,39 @@ function initPageController(pageName) {
         const totalPengeluaran = trxs.reduce((sum, item) => item.type === 'debit' ? sum + item.amount : sum, 0);
         document.getElementById('dash-pengeluaran').innerText = formatRp(totalPengeluaran);
 
+        // Map layanan ke ikon & warna
+        function getServiceIcon(service) {
+            const s = (service || '').toLowerCase();
+            if (s.includes('pdam') || s.includes('air')) return { icon: 'bi-droplet-half', bg: '#eff6ff', color: '#3b82f6' };
+            if (s.includes('pln') || s.includes('listrik') || s.includes('token')) return { icon: 'bi-lightning-charge-fill', bg: '#fefce8', color: '#ca8a04' };
+            if (s.includes('wifi') || s.includes('internet') || s.includes('net')) return { icon: 'bi-wifi', bg: '#f0fdf4', color: '#16a34a' };
+            if (s.includes('edu') || s.includes('spp') || s.includes('kuliah') || s.includes('pamulang')) return { icon: 'bi-mortarboard-fill', bg: '#fdf4ff', color: '#9333ea' };
+            if (s.includes('pulsa') || s.includes('topup') || s.includes('telkomsel') || s.includes('indosat') || s.includes('xl')) return { icon: 'bi-phone-fill', bg: '#fff0f0', color: '#dc2626' };
+            if (s.includes('topup') || s.includes('dana') || s.includes('ovo') || s.includes('wallet')) return { icon: 'bi-wallet2', bg: '#ecfdf5', color: '#059669' };
+            return { icon: 'bi-receipt', bg: '#f1f5f9', color: '#64748b' };
+        }
+
         const tbody = document.getElementById('dash-table-body');
-        tbody.innerHTML = trxs.slice(0, 3).map(t => `
-            <tr>
-                <td><small class="text-muted">${t.date}</small></td>
-                <td><strong>${t.service}</strong></td>
-                <td class="${t.type === 'credit' ? 'text-success' : 'text-danger'}">${t.type === 'credit' ? '+' : '-'}${formatRp(t.amount)}</td>
-                <td><span class="badge bg-success">${t.status}</span></td>
-            </tr>
-        `).join('') || `<tr><td colspan="4" class="text-center py-3 text-muted">Belum ada transaksi terakhir.</td></tr>`;
+        if (trxs.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4"><div style="padding:40px;text-align:center;color:#94a3b8"><i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:8px;opacity:.4"></i><span style="font-size:.85rem">Belum ada transaksi.</span></div></td></tr>`;
+        } else {
+            tbody.innerHTML = trxs.slice(0, 5).map(t => {
+                const ic = getServiceIcon(t.service);
+                return `<tr>
+                    <td style="font-size:.78rem;color:#94a3b8;white-space:nowrap">${t.date}</td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:10px">
+                            <span style="width:32px;height:32px;border-radius:9px;background:${ic.bg};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">
+                                <i class="bi ${ic.icon}" style="color:${ic.color};font-size:.85rem"></i>
+                            </span>
+                            <span class="trx-service">${t.service}</span>
+                        </div>
+                    </td>
+                    <td class="${t.type === 'credit' ? 'amount-credit' : 'amount-debit'}">${t.type === 'credit' ? '+' : '-'}${formatRp(t.amount)}</td>
+                    <td style="text-align:right"><span class="badge-sukses">${t.status}</span></td>
+                </tr>`;
+            }).join('');
+        }
     }
 
 
@@ -666,48 +641,62 @@ function initEnginePLN(modalInstance) {
         // ==========================================
         // ENGINE PENCARIAN LOCALSTORAGE (SUDH UPDATE NAMA)
         // ==========================================
+        // ============================================================
+        // ENGINE PENCARIAN TAGIHAN — Menggunakan billData dari data.js
+        // ============================================================
         function initPencarianTagihan(idInput, idDetailContainer, idHiddenNominal, idMetodeSelect, idBtnSubmit, tipeLayanan) {
-            const inputNopel = document.getElementById(idInput);
-            const container = document.getElementById(idDetailContainer);
+            const inputNopel    = document.getElementById(idInput);
+            const container     = document.getElementById(idDetailContainer);
             const hiddenNominal = document.getElementById(idHiddenNominal);
-            const selectMetode = document.getElementById(idMetodeSelect);
-            const btnSubmit = document.getElementById(idBtnSubmit);
+            const selectMetode  = document.getElementById(idMetodeSelect);
+            const btnSubmit     = document.getElementById(idBtnSubmit);
 
-            if (inputNopel) {
-                inputNopel.addEventListener('input', function() {
-                    const valueKetik = this.value.trim();
-                    const database = JSON.parse(localStorage.getItem('data_tagihan')) || [];
-                    
-                    // Cari data berdasarkan ID dan kecocokan tipe layanan (PDAM / PLN)
-                    const dataKetemu = database.find(item => item.id === valueKetik && item.tipe === tipeLayanan);
+            if (!inputNopel) return;
 
-                    if (dataKetemu) {
-                        // Tampilkan tabel rincian data termasuk NAMA PELANGGAN
-                        container.innerHTML = `
-                            <div class="table-responsive border rounded bg-white p-2 animate__animated animate__fadeIn">
-                                <table class="table table-sm table-borderless mb-0" style="font-size: 0.85rem;">
-                                    <tr><td class="text-muted py-1">ID Pelanggan</td><td class="fw-bold py-1 text-end">${dataKetemu.id}</td></tr>
-                                    <tr><td class="text-muted py-1">Nama Pelanggan</td><td class="fw-bold text-dark py-1 text-end">${dataKetemu.nama}</td></tr>
-                                    <tr><td class="text-muted py-1">Periode</td><td class="fw-semibold py-1 text-end">${dataKetemu.periode}</td></tr>
-                                    <tr><td class="text-muted py-1">Jumlah Tagihan</td><td class="fw-semibold py-1 text-end">Rp ${dataKetemu.jumlah.toLocaleString('id-ID')}</td></tr>
-                                    <tr><td class="text-muted py-1">Jatuh Tempo</td><td class="text-danger py-1 text-end">${dataKetemu.jatuh_tempo}</td></tr>
-                                    <tr class="border-top"><td class="fw-bold text-dark py-1">Total Bayar</td><td class="fw-bold text-primary py-1 text-end" style="font-size: 1rem;">Rp ${dataKetemu.total.toLocaleString('id-ID')}</td></tr>
-                                </table>
-                            </div>`;
-                        container.classList.remove('d-none');
-                        hiddenNominal.value = dataKetemu.total; 
-                        selectMetode.removeAttribute('disabled'); 
-                        btnSubmit.removeAttribute('disabled');   
-                    } else {
-                        // Jika tidak ada data yang cocok, kunci form kembali
-                        container.innerHTML = `<div class="alert alert-warning py-2 text-xs mb-0"><i class="bi bi-exclamation-triangle-fill me-1"></i> Data pelanggan tidak ditemukan atau tidak sesuai.</div>`;
-                        container.classList.remove('d-none');
-                        hiddenNominal.value = '';
-                        selectMetode.setAttribute('disabled', 'true');
-                        btnSubmit.setAttribute('disabled', 'true');
-                    }
-                });
-            }
+            inputNopel.addEventListener('input', function () {
+                const valueKetik = this.value.trim();
+
+                // Cari dari billData (data.js) menggunakan helper findTagihan()
+                const data = findTagihan(valueKetik, tipeLayanan);
+
+                if (data) {
+                    // Baris info tambahan (tariff/zone/package sesuai tipe)
+                    let extraRow = '';
+                    if (data.tariff)   extraRow = `<tr><td class="text-muted py-1">Golongan</td><td class="py-1 text-end fw-medium">${data.tariff}</td></tr>`;
+                    if (data.zone)     extraRow = `<tr><td class="text-muted py-1">Wilayah</td><td class="py-1 text-end fw-medium">${data.zone}</td></tr>`;
+                    if (data.package)  extraRow = `<tr><td class="text-muted py-1">Paket</td><td class="py-1 text-end fw-medium">${data.package}</td></tr>`;
+
+                    container.innerHTML = `
+                        <div class="table-responsive border rounded bg-white p-2">
+                            <table class="table table-sm table-borderless mb-0" style="font-size:.85rem">
+                                <tr><td class="text-muted py-1">ID Pelanggan</td><td class="fw-bold py-1 text-end">${data.id}</td></tr>
+                                <tr><td class="text-muted py-1">Nama Pelanggan</td><td class="fw-bold text-dark py-1 text-end">${data.name}</td></tr>
+                                <tr><td class="text-muted py-1">Alamat</td><td class="py-1 text-end text-secondary" style="font-size:.78rem">${data.address}</td></tr>
+                                <tr><td class="text-muted py-1">Periode</td><td class="fw-semibold py-1 text-end">${data.period}</td></tr>
+                                ${extraRow}
+                                <tr><td class="text-muted py-1">Tagihan Pokok</td><td class="fw-semibold py-1 text-end">Rp ${data.amount.toLocaleString('id-ID')}</td></tr>
+                                <tr><td class="text-muted py-1">Denda</td><td class="py-1 text-end ${data.penalty > 0 ? 'text-danger fw-semibold' : 'text-muted'}">${data.penalty > 0 ? 'Rp ' + data.penalty.toLocaleString('id-ID') : 'Tidak ada'}</td></tr>
+                                <tr><td class="text-muted py-1">Jatuh Tempo</td><td class="text-danger py-1 text-end fw-semibold">${data.due_date}</td></tr>
+                                <tr class="border-top"><td class="fw-bold text-dark pt-2">Total Bayar</td>
+                                <td class="fw-bold pt-2 text-end" style="font-size:1rem;color:#0369a1">Rp ${data.total.toLocaleString('id-ID')}</td></tr>
+                            </table>
+                        </div>`;
+                    container.classList.remove('d-none');
+                    hiddenNominal.value = data.total;
+                    selectMetode.removeAttribute('disabled');
+                    btnSubmit.removeAttribute('disabled');
+                } else {
+                    container.innerHTML = `
+                        <div class="alert alert-warning py-2 mb-0" style="font-size:.82rem">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                            Data pelanggan <strong>${valueKetik}</strong> tidak ditemukan.
+                        </div>`;
+                    container.classList.remove('d-none');
+                    hiddenNominal.value = '';
+                    selectMetode.setAttribute('disabled', 'true');
+                    btnSubmit.setAttribute('disabled', 'true');
+                }
+            });
         }
 
 
@@ -726,6 +715,43 @@ function initEnginePaylater(operatorDefault = '') {
     // Variabel bantuan untuk menyimpan produk yang sedang aktif dipilih
     let produkAktif = null;
     let namaOperatorAktif = "";
+
+    // ============================================================
+    // PREFIX DETECTION: auto-detect provider dari nomor HP (data.js)
+    // ============================================================
+    const inputNomorHp    = document.getElementById('paylater-nomor-hp');
+    const providerBadge   = document.getElementById('paylater-provider-badge');
+    const providerInfo    = document.getElementById('paylater-provider-info');
+    const providerNameEl  = document.getElementById('paylater-provider-name');
+
+    if (inputNomorHp) {
+        inputNomorHp.addEventListener('input', function () {
+            const val = this.value.replace(/\D/g, '');
+            if (val.length >= 4) {
+                const provider = detectProvider('0' + val.substring(1));
+                if (provider) {
+                    // Tampilkan badge dan info provider
+                    providerBadge.innerHTML  = `<span style="color:#0369a1">${provider}</span>`;
+                    providerInfo.style.display = 'block';
+                    if (providerNameEl) providerNameEl.textContent = provider;
+                    // Auto-filter dropdown ke operator yang sesuai jika ada
+                    const options = selectJenisTagihan.querySelectorAll('option');
+                    options.forEach(opt => {
+                        if (opt.value && opt.text.toLowerCase().includes(provider.split(' ')[0].toLowerCase())) {
+                            opt.selected = true;
+                            selectJenisTagihan.dispatchEvent(new Event('change'));
+                        }
+                    });
+                } else {
+                    providerBadge.innerHTML  = '<i class="bi bi-phone text-secondary"></i>';
+                    providerInfo.style.display = 'none';
+                }
+            } else {
+                providerBadge.innerHTML  = '<i class="bi bi-phone text-secondary"></i>';
+                providerInfo.style.display = 'none';
+            }
+        });
+    }
 
     // MASTER DATA OPERATOR & PRODUK
     const dbOperator = {
@@ -1680,21 +1706,42 @@ setTimeout(() => {
         const tbody = document.getElementById('riwayat-table-body');
         const trxs = getTransactions();
 
-        tbody.innerHTML = trxs.map(t => `
-            <tr>
-                <td>${t.date}</td>
-                <td><code>${t.id}</code></td>
-                <td><b>${t.service}</b></td>
-                <td>${t.target}</td>
-                <td class="${t.type === 'credit' ? 'text-success fw-bold' : 'text-danger fw-bold'}">
-                    ${t.type === 'credit' ? '+' : '-'}${formatRp(t.amount)}
-                </td>
-                <td><span class="badge bg-success">${t.status}</span></td>
-            </tr>
-        `).join('') || `<tr><td colspan="6" class="text-center py-4 text-muted">Belum ada riwayat transaksi.</td></tr>`;
+        function getServiceIcon(service) {
+            const s = (service || '').toLowerCase();
+            if (s.includes('pdam') || s.includes('air')) return { icon: 'bi-droplet-half', bg: '#eff6ff', color: '#3b82f6' };
+            if (s.includes('pln') || s.includes('listrik') || s.includes('token')) return { icon: 'bi-lightning-charge-fill', bg: '#fefce8', color: '#ca8a04' };
+            if (s.includes('wifi') || s.includes('internet') || s.includes('net')) return { icon: 'bi-wifi', bg: '#f0fdf4', color: '#16a34a' };
+            if (s.includes('edu') || s.includes('spp') || s.includes('kuliah') || s.includes('pamulang')) return { icon: 'bi-mortarboard-fill', bg: '#fdf4ff', color: '#9333ea' };
+            if (s.includes('telkomsel') || s.includes('indosat') || s.includes('xl') || s.includes('pulsa')) return { icon: 'bi-phone-fill', bg: '#fff0f0', color: '#dc2626' };
+            if (s.includes('topup') || s.includes('dana') || s.includes('ovo')) return { icon: 'bi-wallet2', bg: '#ecfdf5', color: '#059669' };
+            return { icon: 'bi-receipt', bg: '#f1f5f9', color: '#64748b' };
+        }
+
+        if (trxs.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="bi bi-inbox"></i><p>Belum ada riwayat transaksi.</p></div></td></tr>`;
+        } else {
+            tbody.innerHTML = trxs.map(t => {
+                const ic = getServiceIcon(t.service);
+                return `<tr>
+                    <td style="font-size:.78rem;color:#94a3b8;white-space:nowrap">${t.date}</td>
+                    <td class="trx-id"><code>${t.id}</code></td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:10px">
+                            <span style="width:32px;height:32px;border-radius:9px;background:${ic.bg};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">
+                                <i class="bi ${ic.icon}" style="color:${ic.color};font-size:.85rem"></i>
+                            </span>
+                            <span class="trx-service">${t.service}</span>
+                        </div>
+                    </td>
+                    <td style="font-size:.82rem;color:#64748b">${t.target || '-'}</td>
+                    <td class="${t.type === 'credit' ? 'amount-credit' : 'amount-debit'}">${t.type === 'credit' ? '+' : '-'}${formatRp(t.amount)}</td>
+                    <td style="text-align:right"><span class="chip-sukses">${t.status}</span></td>
+                </tr>`;
+            }).join('');
+        }
 
         document.getElementById('btn-clear-history').addEventListener('click', () => {
-            if(confirm('Hapus semua riwayat?')) {
+            if(confirm('Hapus semua riwayat transaksi?')) {
                 localStorage.setItem(STORAGE_KEY_TRX, JSON.stringify([]));
                 loadPage('riwayat');
             }
@@ -1714,17 +1761,39 @@ setTimeout(() => {
 // ==========================================
 
     if (pageName === 'profil') {
-        const currentName = localStorage.getItem(STORAGE_KEY_PROFILE);
-        document.getElementById('prof-nama').innerText = currentName;
-        document.getElementById('prof-input-nama').value = currentName;
+        const currentName = localStorage.getItem(STORAGE_KEY_PROFILE) || 'Alfian';
+        const profNamaEl = document.getElementById('prof-nama');
+        const profInputNama = document.getElementById('prof-input-nama');
+        const profAvatarLetter = document.getElementById('profil-avatar-letter');
+
+        if (profNamaEl) profNamaEl.innerText = currentName;
+        if (profInputNama) profInputNama.value = currentName;
+        if (profAvatarLetter) profAvatarLetter.textContent = currentName.charAt(0).toUpperCase();
         document.getElementById('prof-input-saldo').value = currentSaldo;
+
+        // Sync avatar letter live as user types
+        if (profInputNama) {
+            profInputNama.addEventListener('input', function() {
+                const val = this.value || 'A';
+                if (profNamaEl) profNamaEl.innerText = val;
+                if (profAvatarLetter) profAvatarLetter.textContent = val.charAt(0).toUpperCase();
+            });
+        }
 
         document.getElementById('form-profil').addEventListener('submit', (e) => {
             e.preventDefault();
-            localStorage.setItem(STORAGE_KEY_PROFILE, document.getElementById('prof-input-nama').value);
+            const newName = document.getElementById('prof-input-nama').value;
+            localStorage.setItem(STORAGE_KEY_PROFILE, newName);
             updateSaldo(parseInt(document.getElementById('prof-input-saldo').value));
-            alert('Profil berhasil diperbarui!');
-            loadPage('profil');
+            // Update sidebar avatar
+            const sidebarAvatar = document.getElementById('sidebar-avatar-initials');
+            const headerAvatar = document.getElementById('header-avatar');
+            const sidebarName = document.getElementById('sidebar-user-name');
+            if (sidebarAvatar) sidebarAvatar.textContent = newName.charAt(0).toUpperCase();
+            if (headerAvatar) headerAvatar.textContent = newName.charAt(0).toUpperCase();
+            if (sidebarName) sidebarName.textContent = newName;
+            Swal.mixin({ toast:true, position:'top-end', showConfirmButton:false, timer:2500, timerProgressBar:true })
+                .fire({ icon:'success', title:'Profil diperbarui!', text:`Halo, ${newName}!` });
         });
     }
 }
