@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi Payment</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+    <style>
+        body { overflow-x: hidden; background-color: #f0f4f8; }
+        
+        /* --- SIDEBAR RE-COLORED (Light Blue Theme) --- */
+        .sidebar { 
+            min-height: 100vh; 
+            width: 260px; 
+            background-color: #e0f2fe; /* Mengubah background menjadi Biru Muda Lembut (Sky Blue) */
+            transition: all 0.3s ease; 
+            z-index: 1050;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            border-right: 1px solid #bae6fd; /* Garis tepi sidebar lembut */
+        }
+        
+        .sidebar .nav-link { 
+            color: #0369a1; /* Warna teks menu menggunakan Biru Tua agar kontras dan mudah dibaca */
+            padding: 12px 20px; 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+            border-radius: 8px; 
+            margin: 4px 15px; 
+            text-decoration: none; 
+            white-space: nowrap; 
+            font-weight: 500;
+        }
+        .sidebar .nav-link:hover { 
+            background-color: #bae6fd; /* Warna saat menu di-hover */
+            color: #0369a1; 
+        }
+        .sidebar .nav-link.active { 
+            background-color: #0ea5e9; /* Warna biru cerah saat menu aktif */
+            color: #fff; 
+            font-weight: 600; 
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25); /* Efek shadow lembut */
+        }
+        .sidebar .nav-link i { font-size: 1.2rem; min-width: 24px; text-align: center; }
+        
+        /* Warna Teks Logo */
+        .logo-color {
+            color: #0369a1; /* Menyelaraskan warna logo dengan teks menu */
+        }
+
+        .content-area { flex-grow: 1; display: flex; flex-direction: column; min-height: 100vh; min-width: 0; transition: all 0.3s ease; }
+        
+        /* --- HEADER NAVBAR ADJUSTMENT --- */
+        header.navbar { 
+            background-color: #ffffff; 
+            border-bottom: 1px solid #bae6fd; /* Menyelaraskan garis bawah navbar dengan warna tema */
+        }
+        
+        footer { margin-top: auto; background-color: #ffffff; border-top: 1px solid #e2e8f0; }
+
+        /* --- DESKTOP MINIMIZED MODE (>= 992px) --- */
+        @media (min-width: 992px) {
+            .sidebar.sidebar-minimized {
+                width: 78px;
+            }
+            .sidebar.sidebar-minimized .menu-text,
+            .sidebar.sidebar-minimized .logo-text {
+                display: none !important;
+            }
+            .sidebar.sidebar-minimized .nav-link {
+                margin: 4px 10px;
+                padding: 12px 0;
+                justify-content: center;
+                gap: 0;
+            }
+        }
+
+        /* --- MOBILE LAYOUT (< 992px) --- */
+        @media (max-width: 991.98px) {
+            .sidebar {
+                position: fixed;
+                left: -260px;
+            }
+            .sidebar.show {
+                left: 0;
+            }
+            .sidebar-overlay {
+                position: fixed;
+                top: 0; left: 0; right: 0; bottom: 0;
+                background: rgba(0,0,0,0.3);
+                z-index: 1040;
+                display: none;
+            }
+            .sidebar-overlay.show {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="d-flex">
+        <aside class="sidebar" id="sidebarContainer">
+            <div class="p-4 text-center d-flex justify-content-between align-items-center" style="height: 73px; border-bottom: 1px solid #bae6fd;">
+                <h4 class="fw-bold mb-0 logo-color d-flex align-items-center justify-content-center w-100">
+                    <span class="logo-text">Pay Now</span>
+                </h4>
+                <button class="btn text-secondary d-lg-none p-0" id="btnSidebarClose"><i class="bi bi-x-lg fs-4"></i></button>
+            </div>
+            <ul class="nav nav-pills flex-column mb-auto mt-3" id="sidebar-menu">
+                <li><a href="#" class="nav-link active" data-page="dashboard"><i class="bi bi-grid-1x2-fill"></i> <span class="menu-text">Dashboard</span></a></li>
+                <li><a href="#" class="nav-link" data-page="bayar-tagihan"><i class="bi bi-credit-card-2-back"></i> <span class="menu-text">Payment</span></a></li>
+                <li><a href="#" class="nav-link" data-page="riwayat"><i class="bi bi-activity"></i> <span class="menu-text">History Payment</span></a></li>
+                <li><a href="#" class="nav-link" data-page="profil"><i class="bi bi-person-bounding-box"></i> <span class="menu-text">Profil</span></a></li>
+                <li><a href="#" class="nav-link" data-page="faq"><i class="bi bi-patch-question"></i> <span class="menu-text">Help / FAQ</span></a></li>
+            </ul>
+        </aside>
+
+        <div class="content-area">
+            <header class="navbar navbar-expand navbar-light px-4 py-2">
+                <button class="btn btn-outline-sky me-3 d-lg-none" id="btnSidebarToggle" style="border-color: #0ea5e9; color: #0ea5e9;">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
+
+                <button class="btn btn-outline-secondary btn-sm me-3 d-none d-lg-inline-flex align-items-center" id="btnDesktopToggle" style="height: 32px;">
+                    <i class="bi bi-list fs-6 lh-1"></i>
+                </button>
+
+                <span class="navbar-brand mb-0 h1 fs-5 text-dark fw-semibold" id="page-title"></span>
+                <div class="ms-auto d-flex align-items-center gap-3">
+                    <span class="badge bg-white text-dark border p-2" style="border-color: #bae6fd !important;">
+                        <i class="bi bi-wallet2 text-info me-1" style="color: #0ea5e9 !important;"></i> <span class="d-none d-sm-inline text-secondary"></span> <b id="global-saldo" style="color: #0369a1;"></b>
+                    </span>
+                </div>
+            </header>
+
+            <main class="p-4" id="main-content">
+                <div class="text-center py-5 text-secondary">Memuat halaman...</div>
+            </main>
+
+            <footer class="text-center py-3 text-muted">
+                <small>&copy; 2026 Pay Now Apps. All Rights Reserved. Powered By Alfian</small>
+            </footer>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalQrScanner" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow text-dark">
+                <div class="modal-header border-0 bg-dark text-white">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-qr-code-scan me-2 text-warning"></i>Pindai QRIS Finansial</h5>
+                    <button type="button" class="btn-close btn-close-white" id="btn-close-scanner" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-3 bg-light text-center">
+                    <div id="qr-reader" class="mx-auto rounded-3 overflow-hidden shadow-sm" style="width: 100%; max-width: 400px; background: #000;"></div>
+                    <p class="text-muted small mt-2 mb-0"><i class="bi bi-info-circle me-1"></i>Posisikan kode QRIS Anda tepat di dalam kotak kamera.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="app.js"></script>
+
+    <script>
+        const sidebar = document.getElementById('sidebarContainer');
+        const overlay = document.getElementById('sidebarOverlay');
+        const toggleBtnMobile = document.getElementById('btnSidebarToggle');
+        const closeBtnMobile = document.getElementById('btnSidebarClose');
+        const toggleBtnDesktop = document.getElementById('btnDesktopToggle');
+
+        function toggleSidebarMobile() {
+            sidebar.classList.toggle('show');
+            overlay.classList.toggle('show');
+        }
+
+        if(toggleBtnMobile) toggleBtnMobile.addEventListener('click', toggleSidebarMobile);
+        if(closeBtnMobile) closeBtnMobile.addEventListener('click', toggleSidebarMobile);
+        if(overlay) overlay.addEventListener('click', toggleSidebarMobile);
+
+        if(toggleBtnDesktop) {
+            toggleBtnDesktop.addEventListener('click', () => {
+                sidebar.classList.toggle('sidebar-minimized');
+            });
+        }
+
+        document.querySelectorAll('#sidebar-menu .nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth < 992) {
+                    toggleSidebarMobile();
+                }
+            });
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const modalScannerElement = document.getElementById('modalQrScanner');
+            let html5QrcodeScanner = null;
+            let qrModalInstance = null;
+
+            if (modalScannerElement) {
+                qrModalInstance = new bootstrap.Modal(modalScannerElement);
+            }
+
+            // MENGGUNAKAN DELEGASI GLOBAL: Menangkap klik tombol QRIS meski baru di-load via AJAX/app.js
+            document.addEventListener('click', function (e) {
+                const btnQrScan = e.target.closest('#btn-qr-scan');
+                if (btnQrScan) {
+                    if (qrModalInstance) qrModalInstance.show();
+                }
+            });
+
+            // Kamera dinyalakan setelah modal selesai beranimasi muncul
+            if (modalScannerElement) {
+                modalScannerElement.addEventListener('shown.bs.modal', function () {
+                    setTimeout(() => {
+                        try {
+                            if (!html5QrcodeScanner) {
+                                html5QrcodeScanner = new Html5Qrcode("qr-reader");
+                            }
+
+                            if (html5QrcodeScanner.isScanning) {
+                                html5QrcodeScanner.stop().then(() => startScanning());
+                            } else {
+                                startScanning();
+                            }
+                        } catch (error) {
+                            console.error("Gagal inisialisasi library scanner:", error);
+                        }
+                    }, 200); // Jeda micro agar layouting div #qr-reader stabil
+                });
+
+                // Mematikan aliran kamera saat modal ditutup
+                modalScannerElement.addEventListener('hidden.bs.modal', function () {
+                    stopCamera();
+                });
+            }
+
+            function startScanning() {
+                html5QrcodeScanner.start(
+                    { facingMode: "environment" }, 
+                    { fps: 15, qrbox: { width: 250, height: 250 } }, 
+                    onScanSuccess, 
+                    onScanFailure
+                ).catch(err => {
+                    console.error("Kamera diblokir atau absen:", err);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Kamera Tidak Terbuka',
+                        text: 'Akses ditolak. Pastikan menggunakan tautan localhost/HTTPS dan beri izin kamera di browser.',
+                        confirmButtonColor: '#ef4444'
+                    });
+                    if (qrModalInstance) qrModalInstance.hide();
+                });
+            }
+
+            function stopCamera() {
+                if (html5QrcodeScanner && html5QrcodeScanner.isScanning) {
+                    html5QrcodeScanner.stop().catch(err => console.error("Gagal matikan kamera:", err));
+                }
+            }
+
+            function onScanSuccess(decodedText, decodedResult) {
+                stopCamera();
+
+                Swal.fire({
+                    title: 'Mendekripsi QRIS',
+                    html: '<span class="text-secondary" style="font-size: 0.85rem;">Menganalisis payload data enkripsi kode QRIS...</span>',
+                    allowOutsideClick: false,
+                    showConfirmButton: false,
+                    didOpen: () => { Swal.showLoading(); }
+                });
+
+                setTimeout(() => {
+                    if (qrModalInstance) qrModalInstance.hide();
+                    
+                    const Toast = Swal.mixin({
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 3500,
+                        timerProgressBar: true
+                    });
+
+                    Toast.fire({
+                        icon: 'success',
+                        title: 'QRIS Berhasil Dibaca',
+                        html: `<div class="text-secondary" style="font-size: 0.825rem; text-align: left;">Payload: <code class="text-dark fw-bold">${decodedText.substring(0, 30)}...</code></div>`
+                    });
+
+                    if (typeof loadPage === "function") {
+                        setTimeout(() => loadPage('bayar-tagihan'), 1500);
+                    }
+                }, 1500);
+            }
+
+            function onScanFailure(error) {
+                // Diabaikan demi kestabilan frame rate render video
+            }
+        });
+    </script>
+</body>
+</html>
